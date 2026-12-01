@@ -75,7 +75,7 @@ export function Footer() {
       <div className="border-t border-line">
         <div className="shell flex flex-col gap-2 py-6 text-[12px] text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {site.copyrightYear} {site.legalName} · {site.fullName} · GSTIN {site.gstin}
+            {site.storeLine} · © {site.copyrightYear} {site.legalName} · GSTIN {site.gstin}
           </p>
           <nav aria-label="Policies" className="flex flex-wrap gap-x-5 gap-y-1">
             {legalPages.map((p) => (

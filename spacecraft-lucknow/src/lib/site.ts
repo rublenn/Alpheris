@@ -10,7 +10,10 @@ export const site = {
   city: "Lucknow",
   fullName: "Space Craft Lucknow",
   /** The public web address (used for Google, sitemaps and links in emails). */
-  url: "https://www.spacecraftlucknow.com",
+  url: "https://www.plymall.in",
+  /** Name of the online store (the website), run by Space Craft. */
+  storeName: "PlyMall",
+  storeLine: "PlyMall — a store by Space Craft Lucknow",
   tagline: "Interior & architectural materials",
   description:
     "Space Craft Lucknow supplies interior and architectural materials — louvers, wall panels, laminates, UV marble sheets, plywood, doors and hardware — for homes and commercial spaces across Lucknow and nearby areas.",
