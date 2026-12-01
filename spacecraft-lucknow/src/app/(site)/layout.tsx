@@ -6,6 +6,7 @@ import { Marquee } from "@/components/home/Marquee";
 import { SideRails } from "@/components/layout/SideRails";
 import { Footer } from "@/components/layout/Footer";
 import { CartProvider } from "@/components/shop/CartProvider";
+import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 
 /** The public website: header, footer, smooth scrolling, cart. (The admin panel has its own layout.) */
 export default function SiteLayout({ children }: LayoutProps<"/">) {
@@ -28,6 +29,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
           <Footer />
           <Marquee />
           <SideRails />
+          <WhatsAppButton />
         </MotionProvider>
       </CartProvider>
     </div>
