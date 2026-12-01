@@ -299,6 +299,40 @@ function Pieces({
   );
 }
 
+/**
+ * Decides when the 3D scene is redrawn, so it does not keep the CPU/GPU busy:
+ *  - for a few seconds after the page opens, and while the visitor scrolls or
+ *    moves the pointer: every frame (smooth);
+ *  - when nothing is happening, or the tab is hidden: not at all, so an open
+ *    page does not keep the fan spinning.
+ */
+function Ticker({ animate }: { animate: boolean }) {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    let activeUntil = 0;
+    let frame = 0;
+    const poke = () => {
+      activeUntil = performance.now() + 1200;
+    };
+    const loop = (now: number) => {
+      frame = requestAnimationFrame(loop);
+      if (!document.hidden && now < activeUntil) invalidate();
+    };
+    activeUntil = performance.now() + (animate ? 4000 : 1200);
+    frame = requestAnimationFrame(loop);
+    window.addEventListener("scroll", poke, { passive: true });
+    window.addEventListener("pointermove", poke, { passive: true });
+    window.addEventListener("resize", poke);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", poke);
+      window.removeEventListener("pointermove", poke);
+      window.removeEventListener("resize", poke);
+    };
+  }, [invalidate, animate]);
+  return null;
+}
+
 /** With "reduce motion" on, we only redraw when the page actually scrolls. */
 function RedrawOnScroll() {
   const invalidate = useThree((state) => state.invalidate);
@@ -331,9 +365,9 @@ export default function MaterialScene() {
     const el = wrapper.current;
     if (!el) return;
     // Phones have no empty margins, so the backdrop fades further there.
-    const fade = window.innerWidth < 768 ? 0.72 : 0.58;
+    const fade = window.innerWidth < 768 ? 0.78 : 0.68;
+    // Fade only: a full-screen CSS blur over WebGL is very heavy for the computer.
     el.style.opacity = String(1 - fade * t);
-    el.style.filter = t > 0.02 ? `blur(${(t * 7).toFixed(1)}px)` : "none";
   };
 
   return (
@@ -343,11 +377,11 @@ export default function MaterialScene() {
     >
       {/* Soft warm glow that the pieces float in front of */}
       <div className="absolute right-[-10%] top-[8%] h-[70vmin] w-[70vmin] rounded-full bg-[radial-gradient(closest-side,rgba(181,139,96,0.18),transparent)]" />
-      <div ref={wrapper} className="h-full w-full will-change-[opacity,filter]">
+      <div ref={wrapper} className="h-full w-full will-change-[opacity]">
         <Canvas
-          dpr={[1, 1.5]}
+          dpr={[1, 1.25]}
           camera={{ fov: 32, position: [0, 0, 9] }}
-          frameloop={reduceMotion ? "demand" : "always"}
+          frameloop="demand"
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
           // Let pointer movement anywhere on the page drive the parallax.
           eventSource={typeof document !== "undefined" ? document.body : undefined}
@@ -367,7 +401,7 @@ export default function MaterialScene() {
             <Lightformer form="rect" intensity={1.2} position={[0, -5, 2]} scale={[10, 3, 1]} rotation-x={-Math.PI / 2} color="#e8dccb" />
           </Environment>
           <Pieces animate={!reduceMotion} onDepth={soften} />
-          {reduceMotion && <RedrawOnScroll />}
+          {reduceMotion ? <RedrawOnScroll /> : <Ticker animate />}
         </Canvas>
       </div>
     </div>

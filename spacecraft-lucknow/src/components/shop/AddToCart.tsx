@@ -67,9 +67,9 @@ export function AddToCart({ productName, variants, priceUnit }: { productName: s
                   }}
                   className="sr-only"
                 />
-                {withPhotos && v.imageUrl && (
+                {withPhotos && (v.thumbUrl ?? v.imageUrl) && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={v.imageUrl} alt="" loading="lazy" className="mb-1 aspect-square w-full object-cover" />
+                  <img src={(v.thumbUrl ?? v.imageUrl)!} alt="" loading="lazy" decoding="async" width={120} height={120} className="mb-1 aspect-square w-full object-cover" />
                 )}
                 <span className={withPhotos ? "block truncate" : ""}>{v.label}</span>
               </label>

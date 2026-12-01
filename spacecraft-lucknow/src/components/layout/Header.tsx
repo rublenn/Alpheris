@@ -40,7 +40,7 @@ export function Header() {
         animate={{ y: hidden && !open ? "-100%" : 0 }}
         transition={{ duration: 0.5, ease }}
         className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-500 ${
-          scrolled && !open ? "border-line bg-ivory/85 backdrop-blur-md" : "border-transparent"
+          scrolled && !open ? "border-line bg-ivory/95" : "border-transparent"
         }`}
       >
         <div className="shell flex h-[72px] items-center justify-between">

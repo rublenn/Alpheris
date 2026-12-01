@@ -268,9 +268,10 @@ export async function saveVariant(_prev: FormState, fd: FormData): Promise<FormS
 export async function deleteVariant(fd: FormData) {
   await requireAdmin();
   const db = adminDb();
-  const { data, error } = await db.from("variants").delete().eq("id", text(fd, "id")).select("image_path").maybeSingle();
+  const { data, error } = await db.from("variants").delete().eq("id", text(fd, "id")).select("image_path, thumb_path").maybeSingle();
   if (error) throw new Error(dbError(error.message));
-  if (data?.image_path) await db.storage.from(PRODUCT_IMAGE_BUCKET).remove([data.image_path]);
+  const files = [data?.image_path, data?.thumb_path].filter(Boolean) as string[];
+  if (files.length) await db.storage.from(PRODUCT_IMAGE_BUCKET).remove(files);
   catalogChanged();
 }
 
@@ -307,9 +308,10 @@ export async function finishImageUpload(target: { kind: "product" | "category" |
   const url = db.storage.from(PRODUCT_IMAGE_BUCKET).getPublicUrl(path).data.publicUrl;
 
   if (target.kind === "variant") {
-    const { data: old } = await db.from("variants").select("image_path").eq("id", target.id).single();
-    await db.from("variants").update({ image_url: url, image_path: path }).eq("id", target.id);
-    if (old?.image_path) await db.storage.from(PRODUCT_IMAGE_BUCKET).remove([old.image_path]);
+    const { data: old } = await db.from("variants").select("image_path, thumb_path").eq("id", target.id).single();
+    await db.from("variants").update({ image_url: url, image_path: path, thumb_url: null, thumb_path: null }).eq("id", target.id);
+    const stale = [old?.image_path, old?.thumb_path].filter(Boolean) as string[];
+    if (stale.length) await db.storage.from(PRODUCT_IMAGE_BUCKET).remove(stale);
   } else if (target.kind === "category") {
     const { data: old } = await db.from("categories").select("image_url").eq("id", target.id).single();
     await db.from("categories").update({ image_url: url }).eq("id", target.id);

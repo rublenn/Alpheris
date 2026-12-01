@@ -185,6 +185,9 @@ export default function LocationJourney() {
           maxPitch: 70,
           interactive: false,
           attributionControl: false,
+          // Lighter on the computer: no tile fade animation, and at most 1.5x sharpness on retina screens.
+          fadeDuration: 0,
+          pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
           ...cameraAt(progress()),
         });
         map.on("load", () => {

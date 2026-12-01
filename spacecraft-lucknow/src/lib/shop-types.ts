@@ -37,6 +37,8 @@ export type ShopVariant = {
   stock: number;
   /** Photo of this option (e.g. one design), if it has its own. */
   imageUrl: string | null;
+  /** Small (400px) copy of the photo for grids and cards; falls back to the full photo. */
+  thumbUrl: string | null;
 };
 
 export type ShopProduct = {
@@ -63,8 +65,9 @@ export const LOW_STOCK = 5;
 /** The photo to show for a product in lists: its own first photo, else the first option photo. */
 export function coverImage(p: Pick<ShopProduct, "images" | "variants" | "name">): { url: string; alt: string } | null {
   if (p.images[0]) return p.images[0];
-  const v = p.variants.find((x) => x.imageUrl);
-  return v?.imageUrl ? { url: v.imageUrl, alt: `${p.name} — ${v.label}` } : null;
+  const v = p.variants.find((x) => x.thumbUrl ?? x.imageUrl);
+  const url = v?.thumbUrl ?? v?.imageUrl;
+  return v && url ? { url, alt: `${p.name} — ${v.label}` } : null;
 }
 
 /** What the customer actually pays for one unit. */
