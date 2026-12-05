@@ -8,6 +8,7 @@ import { Arrow } from "@/components/ui/Button";
 export type BrandTeaser = {
   slug: string;
   name: string;
+  logoUrl: string | null;
   isSample: boolean;
   categoryNames: string[];
   productCount: number;
@@ -56,7 +57,10 @@ export function Brands({ brands }: { brands: BrandTeaser[] }) {
                   )}
                 </div>
                 <div className="flex flex-1 flex-col p-5">
-                  <h3 className="display text-[1.7rem] leading-tight">{brand.name}</h3>
+                  <div className="flex items-center gap-3">
+                    <BrandMark name={brand.name} logoUrl={brand.logoUrl} />
+                    <h3 className="display min-w-0 text-[1.7rem] leading-tight">{brand.name}</h3>
+                  </div>
                   <p className="mt-1.5 text-[11px] uppercase tracking-[0.16em] text-muted">
                     {brand.categoryNames.join(" · ")}
                   </p>
@@ -71,5 +75,27 @@ export function Brands({ brands }: { brands: BrandTeaser[] }) {
         </ul>
       </div>
     </section>
+  );
+}
+
+/** The brand's logo in a small white tile; its initials until a logo is uploaded in admin. */
+function BrandMark({ name, logoUrl }: { name: string; logoUrl: string | null }) {
+  const initials = name
+    .replace(/\(.*?\)/g, "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+  return (
+    <span className="flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-white shadow-[0_1px_2px_rgba(7,7,8,0.06)]">
+      {logoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={logoUrl} alt={`${name} logo`} loading="lazy" className="h-full w-full object-contain p-1.5" />
+      ) : (
+        <span aria-hidden="true" className="metal-text font-display text-[1.05rem] italic">{initials}</span>
+      )}
+    </span>
   );
 }

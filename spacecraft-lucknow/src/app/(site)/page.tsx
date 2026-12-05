@@ -70,6 +70,7 @@ export default async function HomePage() {
       return {
         slug: b.slug,
         name: b.name,
+        logoUrl: b.logoUrl,
         isSample: b.isSample,
         categoryNames: [...new Set(items.map((p) => p.category.name))],
         productCount: items.length,
