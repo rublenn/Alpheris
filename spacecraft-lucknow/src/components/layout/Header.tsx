@@ -15,6 +15,17 @@ export function Header() {
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const { count } = useCart();
+  const [bump, setBump] = useState(0);
+
+  // Pop the cart icon when something is added, and bring the header back into view.
+  useEffect(() => {
+    const onAdded = () => {
+      setHidden(false);
+      setBump((n) => n + 1);
+    };
+    window.addEventListener("plymall:cart-added", onAdded);
+    return () => window.removeEventListener("plymall:cart-added", onAdded);
+  }, []);
 
   // Frosted background after a little scrolling; tuck away while scrolling down.
   useMotionValueEvent(scrollY, "change", (y) => {
@@ -66,14 +77,24 @@ export function Header() {
               className="relative flex h-11 w-11 items-center justify-center text-ink transition-colors hover:text-accent-deep"
             >
               {count > 0 && (
-                <span className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-ivory">
+                <motion.span
+                  key={bump}
+                  initial={bump ? { scale: 1.8 } : false}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", stiffness: 420, damping: 14 }}
+                  className="absolute right-0.5 top-0.5 z-10 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ink px-1 text-[10px] font-bold text-white"
+                >
                   {count > 99 ? "99+" : count}
-                </span>
+                </motion.span>
               )}
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <motion.svg
+                key={`cart-${bump}`}
+                animate={bump ? { rotate: [0, -14, 10, -6, 0] } : undefined}
+                transition={{ duration: 0.6 }}
+                width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M3 6h14l-1.2 11H4.2L3 6Z" stroke="currentColor" strokeWidth="1.3" />
                 <path d="M7 8V5a3 3 0 0 1 6 0v3" stroke="currentColor" strokeWidth="1.3" />
-              </svg>
+              </motion.svg>
             </Link>
             <a
               href={site.phoneHref}

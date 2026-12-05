@@ -1,21 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { variantAvailability, type ShopVariant } from "@/lib/shop-types";
 import { whatsappLink } from "@/lib/site";
 import { Arrow } from "@/components/ui/Button";
 import { useCart } from "./CartProvider";
+import { AddedToCart, type AddedInfo } from "./AddedToCart";
 import { useSelectedVariant } from "./VariantContext";
 import { AvailabilityBadge, Price } from "./bits";
 
 /** Pick a variant + quantity and add it to the cart. Unpriced variants show "Enquire". */
-export function AddToCart({ productName, variants, priceUnit }: { productName: string; variants: ShopVariant[]; priceUnit?: string | null }) {
+export function AddToCart({
+  productName,
+  variants,
+  priceUnit,
+  coverUrl,
+}: {
+  productName: string;
+  variants: ShopVariant[];
+  priceUnit?: string | null;
+  coverUrl?: string | null;
+}) {
   const { add } = useCart();
   const { selected: variantId, select: setVariantId } = useSelectedVariant();
   const withPhotos = variants.some((v) => v.imageUrl);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+  const [popup, setPopup] = useState<AddedInfo | null>(null);
+  const closePopup = useCallback(() => setPopup(null), []);
 
   const variant = variants.find((v) => v.id === variantId) ?? variants[0];
   const availability = variantAvailability(variant);
@@ -23,8 +36,18 @@ export function AddToCart({ productName, variants, priceUnit }: { productName: s
   const maxQty = 999;
 
   function onAdd() {
-    add(variant.id, Math.min(quantity, maxQty));
+    const qty = Math.min(quantity, maxQty);
+    add(variant.id, qty);
     setAdded(true);
+    setPopup({
+      key: Date.now(),
+      name: productName,
+      option: variants.length > 1 ? variant.label : null,
+      quantity: qty,
+      imageUrl: variant.thumbUrl ?? variant.imageUrl ?? coverUrl ?? null,
+      unitPaise: variant.salePricePaise ?? variant.pricePaise,
+    });
+    window.dispatchEvent(new Event("plymall:cart-added"));
   }
 
   const details = [variant.colour && `Colour: ${variant.colour}`, variant.finish && `Finish: ${variant.finish}`, variant.dimensions && `Size: ${variant.dimensions}`]
@@ -98,7 +121,7 @@ export function AddToCart({ productName, variants, priceUnit }: { productName: s
           <button
             type="button"
             onClick={onAdd}
-            className="h-12 flex-1 bg-accent px-7 text-[12px] font-semibold uppercase tracking-[0.2em] text-ivory transition-colors hover:bg-accent-deep sm:flex-none"
+            className="btn-graphite h-12 flex-1 px-7 text-[12px] font-semibold uppercase tracking-[0.2em] text-white transition-opacity hover:opacity-90 active:scale-[0.98] sm:flex-none"
           >
             Add to cart
           </button>
@@ -117,6 +140,8 @@ export function AddToCart({ productName, variants, priceUnit }: { productName: s
           </Link>
         </p>
       )}
+
+      <AddedToCart info={popup} onClose={closePopup} />
 
       <a
         href={whatsappLink(`Hello Space Craft, I would like to enquire about: ${productName} (${variant.label}, SKU ${variant.sku}).`)}
