@@ -12,7 +12,7 @@ export async function Products() {
   return (
     <section id="products" className="py-24 lg:py-36">
       <div className="shell">
-        <SectionHeader index="03" eyebrow="Featured products" title="A closer look at the *collection.*">
+        <SectionHeader index="03" eyebrow="Star products" title="A closer look at the *collection.*">
           Prices, options and stock — order online or ask us on WhatsApp.
           {anySample && (
             <span className="mt-3 block text-[13px] text-accent-deep">

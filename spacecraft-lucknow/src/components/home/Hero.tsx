@@ -47,7 +47,7 @@ export function Hero() {
                 <span className="pointer-events-none absolute left-4 top-4 bg-ink px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-white">
                   Free 3D design
                 </span>
-                <span className="pointer-events-none absolute bottom-3 right-4 text-[11px] text-muted">Drag to turn</span>
+                <span className="pointer-events-none absolute bottom-3 right-4 text-[11px] text-muted">Sample 3D model · drag to turn</span>
               </div>
               <div className="p-5 sm:p-7">
                 <p className="display text-[clamp(1.55rem,4.6vw,2.3rem)] leading-[1.05]">

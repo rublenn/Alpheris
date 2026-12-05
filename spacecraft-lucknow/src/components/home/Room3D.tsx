@@ -35,15 +35,39 @@ function Box({ x, y, z, w, d, h, c, f = {}, hide = [] }: BoxProps) {
   );
 }
 
-// Materials
-const oak = "repeating-linear-gradient(90deg,#c9a77f 0 0.62em,#bf9b70 0.62em 0.64em,#d2b38c 0.64em 1.26em,#c29f76 1.26em 1.28em)";
-const flute = "repeating-linear-gradient(90deg,#8a6a4b 0 0.16em,#b48f68 0.16em 0.3em,#d1ae86 0.3em 0.38em,#9c7a57 0.38em 0.44em)";
-const wall = "linear-gradient(180deg,#f7f7f6,#ebecec)";
+// Materials (gradients stand in for light and texture)
+const oak =
+  "linear-gradient(135deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 35%,rgba(255,240,220,.18) 60%,rgba(0,0,0,.06) 100%)," +
+  "repeating-linear-gradient(90deg,transparent 0 1.22em,rgba(90,60,30,.25) 1.22em 1.25em)," +
+  "repeating-linear-gradient(0deg,transparent 0 3.1em,rgba(90,60,30,.18) 3.1em 3.13em)," +
+  "repeating-linear-gradient(90deg,#c8a47a 0 .3em,#c39e73 .3em .55em,#cdab83 .55em .9em,#c5a077 .9em 1.25em)";
+const wallBack = // light pool from the floor lamp + soft corner shadow
+  "radial-gradient(60% 55% at 18% 30%,rgba(255,236,200,.55),transparent 70%)," +
+  "linear-gradient(0deg,rgba(0,0,0,.10),transparent 18%),linear-gradient(90deg,rgba(0,0,0,.08),transparent 10%),#f3f2ef";
+const wallLeft = // daylight from the window
+  "radial-gradient(45% 60% at 55% 45%,rgba(235,245,255,.7),transparent 75%)," +
+  "linear-gradient(0deg,rgba(0,0,0,.12),transparent 18%),linear-gradient(270deg,rgba(0,0,0,.10),transparent 12%),#eeedea";
+const flute =
+  "linear-gradient(180deg,rgba(255,230,190,.25),transparent 40%,rgba(0,0,0,.12))," +
+  "repeating-linear-gradient(90deg,#6e5038 0 .1em,#a17a54 .1em .22em,#c8a077 .22em .32em,#b08760 .32em .4em,#83613f .4em .46em)";
 const marble =
-  "linear-gradient(125deg,transparent 40%,rgba(150,156,164,.35) 41%,transparent 43%),linear-gradient(60deg,transparent 62%,rgba(150,156,164,.25) 63%,transparent 64.5%),#f4f4f2";
-const fabric = "linear-gradient(180deg,#9aa0a7,#8a9097)";
-const graphite = "linear-gradient(180deg,#3a3f45,#2a2e33)";
-const glass = "linear-gradient(160deg,#eef6fb 0%,#cfe0ea 45%,#e9f1f6 46%,#bcd2df 100%)";
+  "linear-gradient(135deg,rgba(255,255,255,.7),transparent 45%)," +
+  "linear-gradient(125deg,transparent 40%,rgba(140,146,154,.35) 41%,transparent 42.5%),linear-gradient(60deg,transparent 62%,rgba(140,146,154,.25) 63%,transparent 64%),#f1f1ef";
+const fabric = "linear-gradient(160deg,#a9aeb4,#8d939a)";
+const fabricDark = "linear-gradient(160deg,#959ba2,#7d838a)";
+const walnut = "linear-gradient(90deg,#4b3424,#6a4a33 30%,#5a3e2b 70%,#4b3424)";
+const unitFront =
+  "linear-gradient(90deg,transparent 33%,#1c1a18 33.2% 33.6%,transparent 33.8% 66.3%,#1c1a18 66.5% 66.9%,transparent 67.1%)," +
+  "linear-gradient(0deg,transparent 45%,#cdb7a0 45% 52%,transparent 52%)," + walnut;
+const screen = "linear-gradient(125deg,#3a414a 0%,#111417 35%,#0b0d0f 60%,#262b31 100%)";
+const glass = "linear-gradient(180deg,#d9ebf6 0%,#eef6fb 55%,#cfe3d4 56%,#b9d3bf 100%)";
+const linen = "repeating-linear-gradient(90deg,#efebe4 0 .35em,#e4dfd6 .35em .5em)";
+const rug =
+  "linear-gradient(135deg,rgba(255,255,255,.35),transparent 60%)," +
+  "linear-gradient(#ecebe8,#ecebe8) padding-box,repeating-linear-gradient(45deg,#cfccc6 0 .2em,#e3e1dc .2em .4em)";
+const art = "linear-gradient(135deg,#d9c7ae 0 30%,#8f9aa3 30% 55%,#3f4a54 55% 70%,#e9e3d8 70%)";
+const shadow = "radial-gradient(closest-side,rgba(20,20,22,.38),rgba(20,20,22,.12) 65%,transparent)";
+const leaf = "radial-gradient(circle at 35% 30%,#8fb07f,#5d7f52 55%,#3f5c38)";
 
 export function Room3D({ className = "" }: { className?: string }) {
   const turn = useRef<HTMLDivElement>(null);
@@ -89,37 +113,67 @@ export function Room3D({ className = "" }: { className?: string }) {
         <div className="absolute left-1/2 top-[60%] h-0 w-0 [transform-style:preserve-3d]" style={{ transform: "rotateX(58deg)" }}>
           <div ref={turn} className="room-sway absolute [transform-style:preserve-3d]">
             <div className="absolute [transform-style:preserve-3d]" style={{ transform: "rotateZ(45deg) translate(-5em,-5em)" }}>
-              {/* floor slab + walls (thick, like an architect's model) */}
-              <Box x={-4} y={-4} z={-5} w={104} d={104} h={5} c="#e4e6e9" f={{ top: oak }} />
-              <Box x={0} y={-4} z={0} w={100} d={4} h={62} c="#d9dcdf" f={{ front: wall }} />
-              <Box x={-4} y={-4} z={0} w={4} d={104} h={62} c="#d9dcdf" f={{ right: wall }} />
+              {/* floor slab + walls (thick and cut, like an architect's model) */}
+              <Box x={-4} y={-4} z={-5} w={104} d={104} h={5} c="#e7e8ea" f={{ top: oak }} />
+              <Box x={0} y={-4} z={0} w={100} d={4} h={62} c="#dcdee1" f={{ front: wallBack, top: "#f7f7f8" }} />
+              <Box x={-4} y={-4} z={0} w={4} d={104} h={62} c="#dcdee1" f={{ right: wallLeft, top: "#f7f7f8" }} />
+              {/* skirting */}
+              <Box x={0} y={0} z={0} w={100} d={0.6} h={2.4} c="#e9e8e5" />
+              <Box x={0} y={0} z={0} w={0.6} d={100} h={2.4} c="#e9e8e5" />
 
-              {/* window in the left wall */}
-              <Box x={0} y={44} z={24} w={1} d={30} h={28} c="#2a2e33" f={{ right: glass }} />
-              <Box x={0} y={58.5} z={24} w={1.6} d={1} h={28} c="#2a2e33" />
+              {/* window with curtains (left wall) */}
+              <Box x={0} y={46} z={20} w={0.8} d={26} h={32} c="#2a2e33" f={{ right: glass }} />
+              <Box x={0} y={58.6} z={20} w={1.4} d={0.8} h={32} c="#2a2e33" />
+              <Box x={0} y={46} z={35.6} w={1.4} d={26} h={0.8} c="#2a2e33" />
+              <Box x={0.6} y={40} z={2} w={2.2} d={6} h={54} c="#e9e4db" f={{ right: linen }} />
+              <Box x={0.6} y={72} z={2} w={2.2} d={6} h={54} c="#e9e4db" f={{ right: linen }} />
 
-              {/* fluted wall panel + floating TV unit + TV on the back wall */}
-              <Box x={34} y={0} z={0} w={52} d={1.6} h={62} c="#b48f68" f={{ front: flute }} />
-              <Box x={40} y={1.6} z={8} w={40} d={9} h={8} c="#2f3338" f={{ top: graphite, front: "linear-gradient(90deg,#33373c,#2a2e33 50%,#33373c)" }} />
-              <Box x={47} y={1.6} z={27} w={26} d={1.2} h={16} c="#111315" f={{ front: "linear-gradient(135deg,#2b3036,#0e1012 60%,#1c2024)" }} />
+              {/* framed art above the sofa */}
+              <Box x={0} y={14} z={30} w={1} d={20} h={14} c="#22262a" f={{ right: art }} />
+
+              {/* fluted wall panel, floating TV unit, TV and decor (back wall) */}
+              <Box x={34} y={0} z={0} w={52} d={1.6} h={62} c="#a07a55" f={{ front: flute }} />
+              <Box x={39} y={2} z={0.2} w={42} d={12} h={0.1} c="transparent" hide={["front", "back", "left", "right"]} f={{ top: shadow }} />
+              <Box x={40} y={1.6} z={7} w={40} d={9} h={8} c="#5a3e2b" f={{ top: walnut, front: unitFront }} />
+              <Box x={48} y={1.6} z={26} w={24} d={1} h={15} c="#0d0f11" f={{ front: screen }} />
+              <Box x={43} y={4} z={15} w={6} d={4} h={1.4} c="#e7e2d8" />
+              <Box x={43.5} y={4.5} z={16.4} w={5} d={3} h={1.2} c="#4a5a6a" />
+              <Box x={73} y={4} z={15} w={3} d={3} h={7} c="#d8d4cc" f={{ top: "#cfc9bf" }} />
 
               {/* rug, sofa, coffee table */}
-              <Box x={22} y={30} z={0} w={40} d={42} h={0.5} c="#d6d9dc" f={{ top: "linear-gradient(135deg,#e3e5e8,#cfd3d7)" }} />
-              <Box x={3} y={30} z={0} w={20} d={42} h={9} c="#8e949b" f={{ top: fabric }} />
-              <Box x={3} y={30} z={9} w={6} d={42} h={10} c="#8e949b" />
-              <Box x={3} y={27} z={0} w={20} d={4} h={14} c="#80868d" />
-              <Box x={3} y={71} z={0} w={20} d={4} h={14} c="#80868d" />
-              <Box x={10} y={36} z={9} w={6} d={7} h={6} c="#c9ced3" />
-              <Box x={10} y={58} z={9} w={6} d={7} h={6} c="#3f454b" />
-              <Box x={34} y={42} z={0} w={12} d={14} h={4.5} c="#2f3338" />
-              <Box x={31} y={39} z={4.5} w={18} d={20} h={1.4} c="#e8e8e6" f={{ top: marble }} />
+              <Box x={22} y={28} z={0.05} w={42} d={46} h={0.6} c="#dedcd8" f={{ top: rug }} />
+              <Box x={2} y={26} z={0.7} w={24} d={52} h={0.1} c="transparent" hide={["front", "back", "left", "right"]} f={{ top: shadow }} />
+              {/* sofa legs, base, seat cushions, back cushions, arms */}
+              {[[4, 29], [19, 29], [4, 70], [19, 70]].map(([lx, ly]) => (
+                <Box key={`${lx}-${ly}`} x={lx} y={ly} z={0} w={1.4} d={1.4} h={2.5} c="#3a2a1e" />
+              ))}
+              <Box x={3} y={28} z={2.5} w={19} d={44} h={5} c="#8c9299" f={{ top: fabricDark }} />
+              <Box x={8.5} y={31} z={7.5} w={13} d={18.5} h={3.2} c="#a3a9af" f={{ top: fabric }} />
+              <Box x={8.5} y={50.5} z={7.5} w={13} d={18.5} h={3.2} c="#a3a9af" f={{ top: fabric }} />
+              <Box x={3} y={31} z={7.5} w={5.5} d={18.5} h={12} c="#979da4" f={{ top: fabric }} />
+              <Box x={3} y={50.5} z={7.5} w={5.5} d={18.5} h={12} c="#979da4" f={{ top: fabric }} />
+              <Box x={3} y={27} z={2.5} w={19} d={4} h={10} c="#858b92" f={{ top: fabric }} />
+              <Box x={3} y={69} z={2.5} w={19} d={4} h={10} c="#858b92" f={{ top: fabric }} />
+              <Box x={9} y={35} z={10.7} w={5} d={7} h={6} c="#e7e1d6" />
+              <Box x={9} y={58} z={10.7} w={5} d={7} h={6} c="#3f4a54" />
+              {/* coffee table: marble top on a slim dark base */}
+              <Box x={31} y={40} z={0.7} w={20} d={22} h={0.1} c="transparent" hide={["front", "back", "left", "right"]} f={{ top: shadow }} />
+              <Box x={35} y={44} z={0.6} w={10} d={12} h={4} c="#24272b" />
+              <Box x={31.5} y={40.5} z={4.6} w={17} d={19} h={1.3} c="#e9e9e6" f={{ top: marble }} />
+              <Box x={37} y={45} z={5.9} w={4} d={4} h={2.6} c="#c6a46f" f={{ top: "#d9bd8c" }} />
 
-              {/* floor lamp + plant */}
-              <Box x={6} y={7} z={0} w={6} d={6} h={1} c="#2a2e33" />
-              <Box x={8.4} y={9.4} z={1} w={1.2} d={1.2} h={36} c="#2a2e33" />
-              <Box x={4} y={5} z={34} w={10} d={10} h={9} c="#f2efe8" f={{ top: "#fffdf6" }} />
-              <Box x={86} y={8} z={0} w={8} d={8} h={9} c="#e9e9e7" />
-              <Box x={84.5} y={6.5} z={9} w={11} d={11} h={15} c="#5f7d5a" f={{ top: "radial-gradient(circle at 40% 40%,#86a27f,#557050)" }} />
+              {/* floor lamp with warm shade */}
+              <Box x={5} y={6} z={0.2} w={9} d={9} h={0.1} c="transparent" hide={["front", "back", "left", "right"]} f={{ top: shadow }} />
+              <Box x={6.5} y={7.5} z={0} w={5} d={5} h={0.8} c="#202326" />
+              <Box x={8.5} y={9.5} z={0.8} w={1} d={1} h={34} c="#202326" />
+              <Box x={4.5} y={5.5} z={33} w={9} d={9} h={9} c="#f4ead6" f={{ top: "#fff6e2", front: "linear-gradient(180deg,#fff3dc,#f0dfbd)", right: "linear-gradient(180deg,#fbeed6,#e9d4ae)" }} />
+
+              {/* plant */}
+              <Box x={85} y={7} z={0.2} w={11} d={11} h={0.1} c="transparent" hide={["front", "back", "left", "right"]} f={{ top: shadow }} />
+              <Box x={87} y={9} z={0} w={7} d={7} h={9} c="#d9d6d0" f={{ front: "linear-gradient(180deg,#e6e3dd,#cfcbc4)" }} />
+              <Box x={85.5} y={7.5} z={9} w={10} d={10} h={8} c="#5d7f52" f={{ top: leaf, front: leaf, right: leaf }} />
+              <Box x={87} y={9} z={17} w={7} d={7} h={7} c="#6b8d5f" f={{ top: leaf, front: leaf, right: leaf }} />
+              <Box x={88.5} y={10.5} z={24} w={4} d={4} h={5} c="#7a9c6c" f={{ top: leaf, front: leaf, right: leaf }} />
             </div>
           </div>
         </div>
