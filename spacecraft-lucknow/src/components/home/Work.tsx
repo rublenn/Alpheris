@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import { categories } from "@/lib/catalog";
 import { MaterialSwatch } from "@/components/ui/MaterialSwatch";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { Reveal } from "@/components/ui/Reveal";
 
 /**
  * Proof of work + clients.
@@ -23,7 +22,6 @@ const projects = [
   { type: "Wall panelling", look: "wall-panels" },
 ];
 
-const clientSlots = 8;
 
 export function Work() {
   const frame = useRef<HTMLDivElement>(null);
@@ -82,37 +80,6 @@ export function Work() {
         </motion.ul>
       </div>
 
-      {/* Clients */}
-      <div className="shell mt-24 lg:mt-32">
-        <Reveal>
-          <div className="flex flex-wrap items-end justify-between gap-6 border-t border-line pt-10">
-            <div>
-              <p className="eyebrow">Our clients</p>
-              <h3 className="display mt-3 text-[clamp(1.9rem,3.6vw,3rem)]">Who we work with.</h3>
-            </div>
-            <p className="max-w-sm text-[14px] leading-relaxed text-muted">
-              Homeowners, architects, designers and contractors.
-              <span className="mt-2 block text-[13px] text-accent-deep">
-                Placeholder tiles — client logos will be added with their permission.
-              </span>
-            </p>
-          </div>
-        </Reveal>
-        <ul className="mt-10 grid grid-cols-2 border-l border-t border-line sm:grid-cols-4">
-          {Array.from({ length: clientSlots }, (_, i) => (
-            <li key={i} className="group relative border-b border-r border-line">
-              <Reveal delay={(i % 4) * 0.06}>
-                <div className="flex aspect-[3/2] items-center justify-center">
-                  <span className="absolute inset-0 origin-bottom scale-y-0 bg-white transition-transform duration-700 ease-luxe group-hover:scale-y-100" />
-                  <span className="display relative text-[1.3rem] text-ink/35 transition-colors duration-500 group-hover:text-ink">
-                    Client {String(i + 1).padStart(2, "0")}
-                  </span>
-                </div>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
-      </div>
     </section>
   );
 }

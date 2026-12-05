@@ -19,7 +19,7 @@ export function SectionHeader({
         <Reveal>
           <p className="eyebrow flex items-center gap-4">
             <span className="text-muted">{index}</span>
-            <span className="h-px w-10 bg-accent" />
+            <span className="h-px w-10 metal-line" />
             {eyebrow}
           </p>
         </Reveal>

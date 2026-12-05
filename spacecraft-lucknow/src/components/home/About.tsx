@@ -35,7 +35,7 @@ export function About() {
           <Reveal>
             <p className="eyebrow flex items-center gap-4">
               <span className="text-muted">06</span>
-              <span className="h-px w-10 bg-accent" />
+              <span className="h-px w-10 metal-line" />
               About Space Craft
             </p>
           </Reveal>

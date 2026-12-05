@@ -14,8 +14,8 @@ type Props = {
 export function Button({ href, children, variant = "solid", external, className = "" }: Props) {
   const styles =
     variant === "solid"
-      ? "bg-ink text-white before:bg-accent-deep"
-      : "border border-ink/25 text-ink before:bg-ink hover:text-white hover:border-ink";
+      ? "btn-graphite text-white before:bg-[#3a4047]"
+      : "border border-accent bg-white/70 text-ink before:bg-ink hover:text-white hover:border-ink";
   const classes = `group relative inline-flex h-12 items-center gap-3 overflow-hidden px-7 text-[12px] font-semibold uppercase tracking-[0.2em] transition-colors duration-500 before:absolute before:inset-0 before:origin-bottom before:scale-y-0 before:transition-transform before:duration-500 before:ease-luxe hover:before:scale-y-100 ${styles} ${className}`;
   const inner = (
     <>

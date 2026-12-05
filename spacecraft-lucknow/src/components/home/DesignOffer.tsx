@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { createFloorPlanUpload, submitDesignRequest } from "@/actions/design";
+import { Room3D } from "@/components/home/Room3D";
 
 /**
  * Free 3D interior design offer.
@@ -152,7 +153,7 @@ export function DesignOffer({ autoOpen = false }: { autoOpen?: boolean }) {
         aria-label="Close"
         tabIndex={-1}
         onClick={() => setOpen(false)}
-        className="absolute inset-0 bg-[#1f2328]/45"
+        className="absolute inset-0 bg-[#15171a]/55"
       />
       <div
         role="dialog"
@@ -174,7 +175,11 @@ export function DesignOffer({ autoOpen = false }: { autoOpen?: boolean }) {
 
         {step === "offer" && (
           <div>
-            <RoomSketch />
+            <div className="relative">
+              <Room3D />
+              <span className="pointer-events-none absolute left-4 top-4 bg-ink px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-white">Free 3D design</span>
+              <span className="pointer-events-none absolute bottom-3 right-4 text-[11px] text-muted">Drag to turn</span>
+            </div>
             <div className="p-7 sm:p-9">
               <p className="eyebrow">Free for your home</p>
               <h2 id="design-offer-title" className="display mt-3 text-[clamp(2rem,6vw,2.7rem)]">
@@ -187,7 +192,7 @@ export function DesignOffer({ autoOpen = false }: { autoOpen?: boolean }) {
               <button
                 type="button"
                 onClick={() => setStep("form")}
-                className="mt-7 flex h-13 w-full items-center justify-center bg-ink py-4 text-[12px] font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-accent-deep"
+                className="mt-7 flex h-13 w-full items-center justify-center btn-graphite py-4 text-[12px] font-semibold uppercase tracking-[0.2em] text-white transition-opacity hover:opacity-90"
               >
                 Click to get free 3D interior design
               </button>
@@ -268,7 +273,7 @@ export function DesignOffer({ autoOpen = false }: { autoOpen?: boolean }) {
             <button
               type="submit"
               disabled={busy}
-              className="mt-7 w-full bg-ink py-4 text-[12px] font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-accent-deep disabled:opacity-60"
+              className="mt-7 w-full btn-graphite py-4 text-[12px] font-semibold uppercase tracking-[0.2em] text-white transition-opacity hover:opacity-90 disabled:opacity-60"
             >
               {busy ? (file ? "Uploading…" : "Sending…") : "Get my free 3D design"}
             </button>
@@ -292,7 +297,7 @@ export function DesignOffer({ autoOpen = false }: { autoOpen?: boolean }) {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="mt-7 bg-ink px-8 py-3.5 text-[12px] font-semibold uppercase tracking-[0.2em] text-white hover:bg-accent-deep"
+              className="mt-7 btn-graphite px-8 py-3.5 text-[12px] font-semibold uppercase tracking-[0.2em] text-white hover:opacity-90"
             >
               Continue browsing
             </button>
@@ -302,47 +307,5 @@ export function DesignOffer({ autoOpen = false }: { autoOpen?: boolean }) {
     </div>
   ,
     document.body,
-  );
-}
-
-/** A simple line drawing of a room in 3D, so the offer is clear at a glance. */
-export function RoomSketch({ className = "" }: { className?: string }) {
-  return (
-    <div className={`relative overflow-hidden bg-gradient-to-br from-[#eef0f2] via-[#f8f9fa] to-[#dfe3e7] ${className}`}>
-      <svg viewBox="0 0 560 220" className="block h-auto w-full" aria-hidden="true">
-        <g fill="none" stroke="#9aa1a8" strokeWidth="1.2">
-          {/* room box */}
-          <path d="M120 40 L440 40 L520 190 L40 190 Z" fill="#ffffff" fillOpacity="0.55" />
-          <path d="M120 40 L120 150 L440 150 L440 40" />
-          <path d="M120 150 L40 190 M440 150 L520 190" />
-          {/* floor planks */}
-          <path d="M160 150 L110 190 M200 150 L180 190 M240 150 L250 190 M280 150 L320 190 M320 150 L390 190 M360 150 L460 190 M400 150 L500 180" stroke="#c7ccd1" />
-        </g>
-        {/* window */}
-        <rect x="300" y="62" width="96" height="58" fill="#e6ebef" stroke="#8b939b" strokeWidth="1.2" />
-        <path d="M348 62 V120 M300 91 H396" stroke="#8b939b" strokeWidth="1" />
-        {/* wall panel */}
-        <g stroke="#a9b0b6" strokeWidth="1">
-          {Array.from({ length: 9 }, (_, i) => (
-            <line key={i} x1={140 + i * 14} y1="58" x2={140 + i * 14} y2="148" />
-          ))}
-        </g>
-        {/* sofa */}
-        <path d="M170 132 h120 v-20 h-120 z" fill="#5f6670" />
-        <path d="M162 150 v-28 h12 v20 h112 v-20 h12 v28 z" fill="#4a5056" />
-        {/* lamp */}
-        <path d="M412 150 V92" stroke="#4a5056" strokeWidth="2" />
-        <path d="M398 92 h28 l-6 -16 h-16 z" fill="#c9ced3" stroke="#6e757c" />
-        {/* rug */}
-        <ellipse cx="240" cy="172" rx="90" ry="11" fill="#dfe3e7" />
-        {/* 3D tag */}
-        <g>
-          <rect x="18" y="16" width="86" height="30" rx="15" fill="#1f2328" />
-          <text x="61" y="36" textAnchor="middle" fontFamily="ui-sans-serif, system-ui" fontSize="13" fontWeight="700" fill="#ffffff" letterSpacing="2">
-            FREE 3D
-          </text>
-        </g>
-      </svg>
-    </div>
   );
 }

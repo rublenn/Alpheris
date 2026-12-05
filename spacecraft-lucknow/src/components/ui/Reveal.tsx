@@ -46,7 +46,7 @@ export function RevealHeading({
         const sep = i < words.length - 1 ? " " : "";
         return raw.startsWith("*") ? (
           <span key={i}>
-            <span className="italic text-accent-deep">{word}</span>
+            <span className="metal-text italic">{word}</span>
             {sep}
           </span>
         ) : (
