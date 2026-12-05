@@ -300,7 +300,7 @@ export async function createImageUpload(target: { kind: "product" | "category" |
   return { signedUrl: data.signedUrl, path };
 }
 
-/** Step 2: the file is uploaded — record it. */
+/** Step 2: the file is uploaded, record it. */
 export async function finishImageUpload(target: { kind: "product" | "category" | "variant"; id: string }, path: string, alt: string) {
   await requireAdmin();
   if (!path.startsWith(`${target.kind}/${target.id}/`)) return { error: "Bad upload path." };

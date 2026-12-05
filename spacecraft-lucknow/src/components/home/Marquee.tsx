@@ -9,7 +9,7 @@ export function Marquee() {
     <div className="flex shrink-0 items-center">
       {categories.map((c) => (
         <span key={c.slug} className="flex items-center">
-          <span className="display px-[30px] text-[1.5625rem] leading-none text-ink/80">{c.name}</span>
+          <span className="display px-[30px] text-[1.5625rem] leading-none">{c.name}</span>
           <span className="h-[7.5px] w-[7.5px] rotate-45 bg-accent" />
         </span>
       ))}

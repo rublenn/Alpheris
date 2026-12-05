@@ -46,7 +46,7 @@ export const legalPages: LegalPage[] = [
           <li>We check the returned item when it reaches us.</li>
           <li>
             Once the return is accepted, the refund is completed within <strong>7 days</strong>, in one of two
-            ways — you choose:
+            ways. You choose:
             <ul>
               <li><strong>Shop credit</strong> for a future purchase at {site.fullName}, or</li>
               <li><strong>Bank transfer</strong> to your account.</li>
@@ -116,7 +116,7 @@ export const legalPages: LegalPage[] = [
         <h2>Products and prices</h2>
         <ul>
           <li>All prices are in Indian Rupees and <strong>include GST</strong>.</li>
-          <li>Delivery charges are separate — see the <Link href="/legal/shipping">Shipping &amp; Delivery Policy</Link>.</li>
+          <li>Delivery charges are separate, see the <Link href="/legal/shipping">Shipping &amp; Delivery Policy</Link>.</li>
           <li>
             Colours and textures on screen can look different from the real material. Natural materials vary from
             piece to piece. Please visit the showroom to see samples if the exact look matters.
@@ -181,8 +181,8 @@ export const legalPages: LegalPage[] = [
 
         <h2>Who we share it with</h2>
         <ul>
-          <li><strong>Razorpay</strong> — to take the payment.</li>
-          <li><strong>{site.deliveryPartner}</strong> — your name, phone and address, to deliver the order.</li>
+          <li><strong>Razorpay</strong>: to take the payment.</li>
+          <li><strong>{site.deliveryPartner}</strong>: your name, phone and address, to deliver the order.</li>
           <li>Service providers that host and run this website and its emails, only to provide that service.</li>
           <li>Government or authorities, when the law requires it.</li>
         </ul>

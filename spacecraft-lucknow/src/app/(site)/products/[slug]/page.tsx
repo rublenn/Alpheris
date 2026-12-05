@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
   if (!product) return { title: "Product not found" };
   return {
     title: product.name,
-    description: product.description.slice(0, 160) || `${product.name} — ${product.category.name} at ${site.fullName}.`,
+    description: product.description.slice(0, 160) || `${product.name}, ${product.category.name} at ${site.fullName}.`,
     openGraph: product.images[0] ? { images: [product.images[0].url] } : undefined,
   };
 }
@@ -105,7 +105,7 @@ async function ProductPageContent({ params }: PageProps<"/products/[slug]">) {
               </dl>
             )}
             <p className="mt-8 text-[12px] leading-relaxed text-muted">
-              Colours on screen can differ slightly from the actual material — visit the showroom to see samples in
+              Colours on screen can differ slightly from the actual material, visit the showroom to see samples in
               person.
             </p>
           </div>

@@ -67,7 +67,7 @@ export function coverImage(p: Pick<ShopProduct, "images" | "variants" | "name">)
   if (p.images[0]) return p.images[0];
   const v = p.variants.find((x) => x.thumbUrl ?? x.imageUrl);
   const url = v?.thumbUrl ?? v?.imageUrl;
-  return v && url ? { url, alt: `${p.name} — ${v.label}` } : null;
+  return v && url ? { url, alt: `${p.name}, ${v.label}` } : null;
 }
 
 /** What the customer actually pays for one unit. */
@@ -80,7 +80,7 @@ export function variantAvailability(v: ShopVariant): Availability {
   return unitPrice(v) == null ? "on-request" : "in-stock";
 }
 
-/** " / sheet", " / set of 2" — shown after a price. */
+/** " / sheet", " / set of 2", shown after a price. */
 export function perUnit(unit: string | null | undefined) {
   return unit ? ` / ${unit}` : "";
 }

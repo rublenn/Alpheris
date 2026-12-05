@@ -177,7 +177,7 @@ export async function startCheckout(
   }
 }
 
-/** Step 2: Razorpay says "paid" in the browser — we check the signature on the server. */
+/** Step 2: Razorpay says "paid" in the browser, we check the signature on the server. */
 export async function confirmPayment(input: {
   razorpay_order_id: string;
   razorpay_payment_id: string;
@@ -195,7 +195,7 @@ export async function confirmPayment(input: {
   });
   if (error || !order) {
     console.error(error);
-    return { ok: false, error: "Payment received, but we could not update the order. Please contact us — your money is safe." };
+    return { ok: false, error: "Payment received, but we could not update the order. Please contact us. Your money is safe." };
   }
   revalidateTag(CATALOG_TAG, "max"); // stock changed
   await notifyNewOrder(order.id);

@@ -8,7 +8,7 @@ import { dateTime } from "@/components/shop/OrderDetails";
 export const metadata = { title: "3D design requests" };
 
 const STATUSES = [
-  { value: "new", label: "New — call them" },
+  { value: "new", label: "New: call them" },
   { value: "contacted", label: "Contacted" },
   { value: "design_sent", label: "Design sent" },
   { value: "closed", label: "Closed" },

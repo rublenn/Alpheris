@@ -102,7 +102,7 @@ export function FilterBar({
           <option value="newest">Newest</option>
           <option value="price-asc">Price: low to high</option>
           <option value="price-desc">Price: high to low</option>
-          <option value="name">Name A–Z</option>
+          <option value="name">Name A to Z</option>
         </select>
       </div>
 

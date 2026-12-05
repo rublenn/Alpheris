@@ -43,7 +43,7 @@ async function BrandPageContent({ params, searchParams }: PageProps<"/brands/[sl
       <PageIntro crumbs={[{ label: "Brands", href: "/brands" }, { label: brand.name }]} eyebrow="Brand" title={brand.name}>
         {brand.description || null}
         {brand.isSample && (
-          <span className="mt-3 block text-[13px] text-accent-deep">Placeholder brand — real brand details will replace it.</span>
+          <span className="mt-3 block text-[13px] text-accent-deep">Placeholder brand, real brand details will replace it.</span>
         )}
       </PageIntro>
       <section className="shell py-12 lg:py-16">

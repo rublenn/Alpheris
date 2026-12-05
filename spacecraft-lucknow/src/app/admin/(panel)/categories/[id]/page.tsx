@@ -33,7 +33,7 @@ export default async function EditCategory({ params }: PageProps<"/admin/categor
               // eslint-disable-next-line @next/next/no-img-element
               <img src={c.image_url} alt="" className="mt-4 aspect-[5/4] w-full object-cover" />
             ) : (
-              <p className="mt-3 text-[13px] text-muted">No photo — the illustrated texture is shown instead.</p>
+              <p className="mt-3 text-[13px] text-muted">No photo, the illustrated texture is shown instead.</p>
             )}
             <div className="mt-4 flex flex-wrap gap-3">
               <ImageUploader target={{ kind: "category", id: c.id }} multiple={false} label={c.image_url ? "Replace photo" : "Upload photo"} />

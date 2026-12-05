@@ -5,7 +5,6 @@ export default function NotFound() {
     <section className="blueprint flex min-h-[80svh] items-center pb-20 pt-[140px]">
       <div className="shell">
         <p className="eyebrow flex items-center gap-4">
-          <span className="h-px w-10 metal-line" />
           404
         </p>
         <h1 className="display mt-6 max-w-4xl text-[clamp(2.6rem,7vw,5.5rem)]">

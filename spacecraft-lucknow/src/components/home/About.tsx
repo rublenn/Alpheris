@@ -35,7 +35,6 @@ export function About() {
           <Reveal>
             <p className="eyebrow flex items-center gap-4">
               <span className="text-muted">06</span>
-              <span className="h-px w-10 metal-line" />
               About Space Craft
             </p>
           </Reveal>
@@ -47,7 +46,7 @@ export function About() {
             <p className="mt-7 max-w-xl text-[16px] leading-relaxed text-muted">
               Space Craft is an interior and interior-products company based in Lucknow, working
               with residential, commercial and retail spaces. We serve individual homeowners and
-              trade customers alike — helping each one find materials that are stylish, functional
+              trade customers alike, helping each one find materials that are stylish, functional
               and sensibly priced.
             </p>
           </Reveal>

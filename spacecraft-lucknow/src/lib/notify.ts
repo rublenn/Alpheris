@@ -5,9 +5,9 @@ import { formatINR } from "./money";
 
 /**
  * Emails the shop when an order is paid, using Resend (resend.com).
- *   RESEND_API_KEY      — from resend.com → API Keys
- *   ORDER_ALERT_EMAIL   — who gets the alert (comma-separated for several)
- *   ORDER_ALERT_FROM    — optional sender. Until a domain is verified in Resend,
+ *   RESEND_API_KEY     , from resend.com → API Keys
+ *   ORDER_ALERT_EMAIL  , who gets the alert (comma-separated for several)
+ *   ORDER_ALERT_FROM   , optional sender. Until a domain is verified in Resend,
  *                         keep the default; it can only send to the Resend account's own email.
  * If the key or email is missing, nothing is sent (orders still work).
  */
@@ -33,15 +33,15 @@ export async function notifyNewOrder(orderId: string) {
   if (!order) return;
 
   const site = process.env.URL ?? "https://spacecraft-lucknow-preview.netlify.app"; // Netlify sets URL
-  const items = order.items.map((i) => `${i.productName} — ${i.variantLabel} (${i.sku}) × ${i.quantity} = ${formatINR(i.lineTotalPaise)}`);
+  const items = order.items.map((i) => `${i.productName}, ${i.variantLabel} (${i.sku}) × ${i.quantity} = ${formatINR(i.lineTotalPaise)}`);
   const text = [
-    `New paid order ${order.orderNumber} — ${formatINR(order.totalPaise)}`,
+    `New paid order ${order.orderNumber}, ${formatINR(order.totalPaise)}`,
     "",
     ...items,
     "",
     `Customer: ${order.customerName}, +91 ${order.customerPhone}, ${order.customerEmail}`,
-    order.customerGstin ? `Business: ${order.customerBusinessName} — GSTIN ${order.customerGstin}` : "",
-    `Invoice: ${order.invoiceNumber ?? "—"}`,
+    order.customerGstin ? `Business: ${order.customerBusinessName}, GSTIN ${order.customerGstin}` : "",
+    `Invoice: ${order.invoiceNumber ?? ""}`,
     `Address: ${order.address.join(", ")}`,
     order.notes ? `Notes: ${order.notes}` : "",
     "",
@@ -55,7 +55,7 @@ export async function notifyNewOrder(orderId: string) {
       body: JSON.stringify({
         from: process.env.ORDER_ALERT_FROM || "Space Craft Orders <onboarding@resend.dev>",
         to,
-        subject: `🛒 New order ${order.orderNumber} — ${formatINR(order.totalPaise)}`,
+        subject: `🛒 New order ${order.orderNumber}, ${formatINR(order.totalPaise)}`,
         text,
         html: `<pre style="font:14px/1.5 sans-serif;white-space:pre-wrap">${esc(text)}</pre>`,
       }),
@@ -93,7 +93,7 @@ export async function notifyDesignRequest(r: { id: string; name: string; phone: 
       body: JSON.stringify({
         from: process.env.ORDER_ALERT_FROM || "Space Craft Orders <onboarding@resend.dev>",
         to,
-        subject: `🏠 Free 3D design request — ${r.name}`,
+        subject: `🏠 Free 3D design request, ${r.name}`,
         text,
         html: `<pre style="font:14px/1.5 sans-serif;white-space:pre-wrap">${esc(text)}</pre>`,
       }),

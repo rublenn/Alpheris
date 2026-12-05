@@ -4,7 +4,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 /**
  * Two ways the server talks to Supabase:
  *  - publicDb(): the "publishable" key. Can only READ active catalogue rows (RLS).
- *  - adminDb():  the "secret" key. Full access — used only on the server for
+ *  - adminDb():  the "secret" key. Full access, used only on the server for
  *                orders and the admin panel. Never sent to the browser.
  */
 const url = process.env.SUPABASE_URL;

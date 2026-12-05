@@ -2,7 +2,7 @@
  * Design data for the illustrated material textures.
  *
  * Since Phase 2 the real catalogue (categories, brands, products, variants,
- * prices and stock) lives in the Supabase database — see src/lib/shop.ts.
+ * prices and stock) lives in the Supabase database, see src/lib/shop.ts.
  * This file keeps:
  *  - the Swatch types used to draw code-illustrated textures, and
  *  - the default category list, used by decorative sections (marquee, footer,

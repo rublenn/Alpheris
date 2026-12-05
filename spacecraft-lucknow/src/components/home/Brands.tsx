@@ -42,7 +42,7 @@ export function Brands({ brands }: { brands: BrandTeaser[] }) {
           Hover or tap a brand to see what we stock from it.
           {anySample && (
             <span className="mt-3 block text-[13px] text-accent-deep">
-              Placeholder brands and example products shown — real ones will
+              Placeholder brands and example products shown, real ones will
               appear here once confirmed.
             </span>
           )}

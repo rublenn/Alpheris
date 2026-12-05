@@ -98,7 +98,7 @@ export function CheckoutForm({ deliveryPaise, paymentsEnabled }: { deliveryPaise
       notes: { order_number: p.orderNumber },
       theme: { color: "#1f2328" },
       handler: async (response: RazorpayResponse) => {
-        setMessage("Payment received — confirming your order…");
+        setMessage("Payment received. Confirming your order…");
         const confirmed = await confirmPayment(response).catch(() => null);
         if (confirmed?.ok) {
           clear();
@@ -114,7 +114,7 @@ export function CheckoutForm({ deliveryPaise, paymentsEnabled }: { deliveryPaise
       modal: {
         ondismiss: () => {
           markPaymentFailed(p.razorpayOrderId).catch(() => {});
-          setMessage("Payment was not completed. You can try again — nothing has been charged.");
+          setMessage("Payment was not completed. You can try again. Nothing has been charged.");
           setBusy(false);
         },
       },
@@ -162,7 +162,7 @@ export function CheckoutForm({ deliveryPaise, paymentsEnabled }: { deliveryPaise
         </div>
         <p className="mt-4 text-[13px] text-muted">
           We deliver only inside Lucknow, through {site.deliveryPartner}. The delivery charge is set by {site.deliveryPartner} by
-          distance and vehicle, and is paid separately — our team confirms it with you before dispatch.
+          distance and vehicle, and is paid separately, our team confirms it with you before dispatch.
         </p>
 
         <details className="mt-8 border border-line p-5" open={Boolean(errors.gstin || errors.business_name)}>
@@ -200,7 +200,7 @@ export function CheckoutForm({ deliveryPaise, paymentsEnabled }: { deliveryPaise
                   <span className="block text-[12px] text-muted">{l.variantLabel} × {l.quantity}</span>
                   {l.problem && <span className="block text-[12px] text-red-700">{l.problem}</span>}
                 </span>
-                <span className="shrink-0">{l.unitPricePaise != null ? formatINR(l.unitPricePaise * l.quantity) : "—"}</span>
+                <span className="shrink-0">{l.unitPricePaise != null ? formatINR(l.unitPricePaise * l.quantity) : "On request"}</span>
               </li>
             ))}
           </ul>

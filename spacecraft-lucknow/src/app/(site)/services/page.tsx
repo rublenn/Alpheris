@@ -14,7 +14,7 @@ export default function ServicesPage() {
   return (
     <>
       <PageIntro crumbs={[{ label: "Services" }]} eyebrow="Services" title={<>Interiors, <em>start to finish.</em></>}>
-        Besides supplying materials, the Space Craft team plans and builds interiors in {site.city}. Tell us about your space —
+        Besides supplying materials, the Space Craft team plans and builds interiors in {site.city}. Tell us about your space,
         we will talk through the options and give you a quote.
       </PageIntro>
 

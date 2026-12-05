@@ -65,7 +65,7 @@ export default async function EditProduct({ params, searchParams }: PageProps<"/
         <h2 className="display text-[2rem]">Options & prices</h2>
         <p className="mt-2 max-w-2xl text-[14px] text-muted">
           Each option is one thing a customer can buy (a size, colour, finish or design), with its own price and photo.
-          Every priced option can always be ordered — stock is not tracked.
+          Every priced option can always be ordered, stock is not tracked.
         </p>
         <div className="mt-6 space-y-5">
           {(variants as VariantRow[] | null)?.map((v) => (

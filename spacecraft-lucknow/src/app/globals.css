@@ -12,9 +12,9 @@
   --color-ivory: #f6f7f8;
   --color-beige: #eceef1;
   --color-accent: #b1b7be;
-  --color-accent-deep: #4b525a;
-  --color-ink: #15171a;
-  --color-muted: #5c636b;
+  --color-accent-deep: #2a2d31;
+  --color-ink: #070708;
+  --color-muted: #3d4247;
   --color-line: #e1e4e8;
 
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
@@ -92,7 +92,7 @@ body {
 @layer components {
   /* Polished-silver italic accent words in headings. */
   .metal-text {
-    background: linear-gradient(100deg, #2c3137 0%, #7d858e 38%, #3b4148 62%, #8d949c 100%);
+    background: linear-gradient(100deg, #000 0%, #2b2e33 30%, #6a7078 46%, #1a1c1f 58%, #000 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -100,6 +100,14 @@ body {
   /* Brushed-silver hairline (eyebrow rules, dividers). */
   .metal-line {
     background: linear-gradient(90deg, #8c939b, #e4e7ea 45%, #a7adb4 70%, #d9dce0);
+  }
+  /* Jet, glossy black for big headings: deep black with a soft sheen across the letters. */
+  .display:not(.plain),
+  .jet-text {
+    background-image: linear-gradient(172deg, #000 0%, #000 42%, #3a3d42 52%, #050506 62%, #000 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
   /* Graphite button with a soft top highlight. */
   .btn-graphite {

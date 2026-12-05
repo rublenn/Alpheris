@@ -25,7 +25,7 @@ export function ProductForm({ product, categories, brands }: { product?: Product
   return (
     <AdminForm action={saveProduct} submitLabel={product ? "Save product" : "Create product"} className="space-y-4">
       {product && <input type="hidden" name="id" value={product.id} />}
-      <Field label="Product name" name="name" required defaultValue={product?.name} placeholder="e.g. Fluted Louver — Oak Tone" />
+      <Field label="Product name" name="name" required defaultValue={product?.name} placeholder="e.g. Fluted Louver, Oak Tone" />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="category_id" className={labelClass}>Category</label>
@@ -54,7 +54,7 @@ export function ProductForm({ product, categories, brands }: { product?: Product
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="GST rate (%)" name="gst_rate" type="number" required defaultValue={product?.gst_rate ?? 18} hint="Prices you enter include this GST. Check the rate on the supplier bill." />
-        <Field label="HSN code" name="hsn_code" inputMode="numeric" defaultValue={product?.hsn_code} placeholder="e.g. 4412" hint="4–8 digits, from the supplier bill. Shown on the GST invoice." />
+        <Field label="HSN code" name="hsn_code" inputMode="numeric" defaultValue={product?.hsn_code} placeholder="e.g. 4412" hint="4 to 8 digits, from the supplier bill. Shown on the GST invoice." />
       </div>
       <TextArea
         label="Specifications"

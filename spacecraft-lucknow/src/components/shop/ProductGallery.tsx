@@ -23,7 +23,7 @@ export function ProductGallery({
   const chosen = variants.find((v) => v.id === selected);
   // The chosen option's own photo comes first, then the product photos.
   const images = [
-    ...(chosen?.imageUrl ? [{ url: chosen.imageUrl, alt: `${name} — ${chosen.label}` }] : []),
+    ...(chosen?.imageUrl ? [{ url: chosen.imageUrl, alt: `${name}, ${chosen.label}` }] : []),
     ...productImages,
   ];
   const [picked, setIndex] = useState<{ variant: string; index: number }>({ variant: selected, index: 0 });

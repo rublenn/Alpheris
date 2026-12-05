@@ -19,7 +19,6 @@ export function SectionHeader({
         <Reveal>
           <h2 className="flex items-center gap-3 font-display text-[clamp(2rem,5.6vw,3.6rem)] font-normal leading-[1.02] tracking-[-0.01em] text-ink sm:gap-5">
             <span className="metal-text italic">{index}</span>
-            <span className="metal-line h-px w-8 shrink-0 sm:w-12" />
             <span>{eyebrow}</span>
           </h2>
         </Reveal>

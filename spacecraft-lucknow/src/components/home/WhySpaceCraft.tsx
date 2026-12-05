@@ -10,13 +10,13 @@ const ease = [0.22, 1, 0.36, 1] as const;
 
 /**
  * The four headline reasons come from the existing Space Craft website.
- * The "points" under each are DRAFT COPY to show how the section opens up —
+ * The "points" under each are DRAFT COPY to show how the section opens up,
  * replace them with the real details.
  */
 const reasons = [
   {
     title: "One solution",
-    text: "Materials, products and guidance in one place — from the base board to the final finish.",
+    text: "Materials, products and guidance in one place, from the base board to the final finish.",
     points: [
       "Boards, laminates, panels, louvers, doors and hardware together",
       "One conversation instead of several suppliers",

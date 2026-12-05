@@ -68,9 +68,9 @@ export default async function AdminOrder({ params }: PageProps<"/admin/orders/[i
             <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Payment</h2>
             <dl className="mt-3 grid grid-cols-[160px_1fr] gap-y-1 text-[13px]">
               <dt className="text-muted">Placed</dt><dd>{dateTime(order.createdAt)}</dd>
-              <dt className="text-muted">Paid</dt><dd>{order.paidAt ? dateTime(order.paidAt) : "—"}</dd>
-              <dt className="text-muted">Razorpay order</dt><dd className="break-all">{order.razorpayOrderId ?? "—"}</dd>
-              <dt className="text-muted">Razorpay payment</dt><dd className="break-all">{order.razorpayPaymentId ?? "—"}</dd>
+              <dt className="text-muted">Paid</dt><dd>{order.paidAt ? dateTime(order.paidAt) : ""}</dd>
+              <dt className="text-muted">Razorpay order</dt><dd className="break-all">{order.razorpayOrderId ?? ""}</dd>
+              <dt className="text-muted">Razorpay payment</dt><dd className="break-all">{order.razorpayPaymentId ?? ""}</dd>
             </dl>
             <p className="mt-3 text-[12px] text-muted">Refunds are made from the Razorpay Dashboard (search the payment ID).</p>
           </section>
@@ -94,7 +94,7 @@ export default async function AdminOrder({ params }: PageProps<"/admin/orders/[i
                   <label htmlFor="note" className={labelClass}>Note (optional, customer can see it)</label>
                   <input id="note" name="note" maxLength={200} placeholder="e.g. Delivery on Saturday morning" className={`${inputClass} h-11`} />
                 </div>
-                <p className="text-[12px] text-muted">Cancelling does not refund the money — refund it separately in the Razorpay Dashboard.</p>
+                <p className="text-[12px] text-muted">Cancelling does not refund the money, refund it separately in the Razorpay Dashboard.</p>
               </AdminForm>
             )}
           </section>
@@ -105,7 +105,7 @@ export default async function AdminOrder({ params }: PageProps<"/admin/orders/[i
               {[...order.history].reverse().map((h, i) => (
                 <li key={i}>
                   <span className="text-ink">{statusLabel[h.status as keyof typeof statusLabel] ?? h.status}</span>
-                  {h.note && <span className="text-muted"> — {h.note}</span>}
+                  {h.note && <span className="text-muted">: {h.note}</span>}
                   <span className="block text-[12px] text-muted">{dateTime(h.createdAt)}</span>
                 </li>
               ))}

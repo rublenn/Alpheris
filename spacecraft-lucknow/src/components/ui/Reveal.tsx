@@ -28,7 +28,7 @@ export function Reveal({
   );
 }
 
-/** Heading. Wrap a word in *asterisks* to set it in accent italics. (No animation — kept calm.) */
+/** Heading. Wrap a word in *asterisks* to set it in accent italics. (No animation, kept calm.) */
 export function RevealHeading({
   text,
   as: Tag = "h2",

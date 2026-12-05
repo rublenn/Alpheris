@@ -47,7 +47,7 @@ export function CartView() {
                   )}
                 </div>
                 <p className="text-[15px] text-ink">
-                  {l.unitPricePaise != null ? formatINR(l.unitPricePaise * l.quantity) : "—"}
+                  {l.unitPricePaise != null ? formatINR(l.unitPricePaise * l.quantity) : "On request"}
                 </p>
               </div>
               {l.problem && <p className="mt-2 text-[13px] text-red-700">{l.problem}</p>}

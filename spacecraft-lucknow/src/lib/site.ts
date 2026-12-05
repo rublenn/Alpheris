@@ -13,16 +13,16 @@ export const site = {
   url: "https://www.plymall.in",
   /** Name of the online store (the website), run by Space Craft. */
   storeName: "PlyMall",
-  storeLine: "PlyMall — a store by Space Craft Lucknow",
+  storeLine: "PlyMall, a store by Space Craft Lucknow",
   tagline: "Interior & architectural materials",
   description:
-    "Space Craft Lucknow supplies interior and architectural materials — louvers, wall panels, laminates, UV marble sheets, plywood, doors and hardware — for homes and commercial spaces across Lucknow and nearby areas.",
+    "Space Craft Lucknow supplies interior and architectural materials: louvers, wall panels, laminates, UV marble sheets, plywood, doors and hardware, for homes and commercial spaces across Lucknow and nearby areas.",
   phoneDisplay: "+91 88822 26272",
   phoneHref: "tel:+918882226272",
   whatsappNumber: "918882226272",
   email: "amittranslite@gmail.com",
   address: "Saffron Villa, Saidata Road, Roberts Lines, Sarsawan, Lucknow, Uttar Pradesh 226002",
-  /** The company that runs the shop — shown on invoices, policies and the footer. */
+  /** The company that runs the shop, shown on invoices, policies and the footer. */
   legalName: "Purvanchal Panels Private Limited",
   gstin: "09AANCP9203E1ZP",
   /** GST state code for Uttar Pradesh (first two digits of the GSTIN). */
@@ -44,7 +44,7 @@ export const site = {
     /** Straight-line distance between the two points (not the driving distance). */
     distanceKm: 2.7,
   },
-  hours: "9:00 AM – 9:00 PM",
+  hours: "9:00 AM to 9:00 PM",
   days: "Open all 7 days",
   serviceAreas: ["Lucknow", "Nearby regions", "Ballia"],
   copyrightYear: 2026,

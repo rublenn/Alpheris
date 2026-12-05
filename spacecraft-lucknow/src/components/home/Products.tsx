@@ -13,7 +13,7 @@ export async function Products() {
     <section id="products" className="py-24 lg:py-36">
       <div className="shell">
         <SectionHeader index="03" eyebrow="Star products" title="A closer look at the *collection.*">
-          Prices, options and stock — order online or ask us on WhatsApp.
+          Prices, options and stock, order online or ask us on WhatsApp.
           {anySample && (
             <span className="mt-3 block text-[13px] text-accent-deep">
               Some products shown are samples with illustrated textures. Real products, photos and prices will

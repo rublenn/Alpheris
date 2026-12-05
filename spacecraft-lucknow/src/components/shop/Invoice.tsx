@@ -33,7 +33,7 @@ export function Invoice({ order }: { order: OrderView }) {
           <div className="text-right">
             <p className="text-[22px] font-bold tracking-wide">TAX INVOICE</p>
             <p>Invoice no.: <strong>{order.invoiceNumber}</strong></p>
-            <p>Invoice date: {order.invoiceDate ? date(order.invoiceDate) : "—"}</p>
+            <p>Invoice date: {order.invoiceDate ? date(order.invoiceDate) : ""}</p>
             <p>Order no.: {order.orderNumber}</p>
           </div>
         </header>
@@ -78,7 +78,7 @@ export function Invoice({ order }: { order: OrderView }) {
                     {item.productName}
                     <span className="block text-neutral-500">{item.variantLabel} · {item.sku}</span>
                   </td>
-                  <td className={td}>{item.hsnCode ?? "—"}</td>
+                  <td className={td}>{item.hsnCode ?? ""}</td>
                   <td className={`${td} text-right`}>{item.quantity}</td>
                   <td className={`${td} text-right`}>{amount(item.unitPricePaise)}</td>
                   <td className={`${td} text-right`}>{amount(gst.taxablePaise)}</td>

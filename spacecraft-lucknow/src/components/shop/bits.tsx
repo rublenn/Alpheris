@@ -46,7 +46,6 @@ export function PageIntro({
         )}
         {eyebrow && (
           <p className="eyebrow flex items-center gap-4">
-            <span className="h-px w-10 metal-line" />
             {eyebrow}
           </p>
         )}

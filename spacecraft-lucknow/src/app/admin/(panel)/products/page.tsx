@@ -51,7 +51,7 @@ export default async function AdminProducts({ searchParams }: PageProps<"/admin/
                   </td>
                   <td className="p-3 text-muted">
                     {(p.category as unknown as { name: string } | null)?.name}
-                    <span className="block text-[12px]">{(p.brand as unknown as { name: string } | null)?.name ?? "—"}</span>
+                    <span className="block text-[12px]">{(p.brand as unknown as { name: string } | null)?.name ?? ""}</span>
                   </td>
                   <td className="p-3">{lowest != null ? formatINR(lowest) : <span className="text-muted">On request</span>}</td>
                   <td className="p-3">{photos || <span className="text-muted">0</span>}</td>

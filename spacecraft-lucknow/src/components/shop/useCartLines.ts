@@ -47,7 +47,7 @@ export function useCartLines() {
         };
       }
       let problem: string | null = null;
-      if (line.unitPricePaise == null) problem = "Price on request — cannot be paid online.";
+      if (line.unitPricePaise == null) problem = "Price on request, cannot be paid online.";
       return { ...line, quantity: item.quantity, problem };
     });
 

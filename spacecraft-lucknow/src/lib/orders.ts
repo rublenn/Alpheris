@@ -15,7 +15,7 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export const statusLabel: Record<OrderStatus, string> = {
   pending_payment: "Waiting for payment",
   payment_failed: "Payment failed",
-  paid: "Paid — order received",
+  paid: "Paid, order received",
   processing: "Being prepared",
   shipped: "Out for delivery",
   delivered: "Delivered",

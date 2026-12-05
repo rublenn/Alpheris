@@ -31,8 +31,8 @@ const instrument = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.storeLine} — ${site.tagline}`,
-    template: `%s — ${site.storeName} by ${site.fullName}`,
+    default: `${site.storeLine} | ${site.tagline}`,
+    template: `%s | ${site.storeName} by ${site.fullName}`,
   },
   description: site.description,
   openGraph: {

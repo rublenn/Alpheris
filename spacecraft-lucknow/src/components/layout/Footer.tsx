@@ -67,7 +67,7 @@ export function Footer() {
 
       {/* Oversized wordmark as a closing visual. */}
       <div aria-hidden="true" className="overflow-hidden border-t border-line">
-        <p className="display select-none whitespace-nowrap text-center text-[19vw] leading-[0.85] text-beige">
+        <p className="display plain select-none whitespace-nowrap text-center text-[19vw] leading-[0.85] text-beige">
           Space Craft
         </p>
       </div>

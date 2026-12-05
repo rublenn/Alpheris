@@ -4,7 +4,7 @@ import type { Swatch } from "@/lib/catalog";
 /**
  * Draws an illustrated material texture (fluted louver, marble, wood…)
  * entirely in code. These stand in for real product photography until
- * photos are supplied — they are illustrations, not product images.
+ * photos are supplied, they are illustrations, not product images.
  */
 export function MaterialSwatch({ swatch, className = "" }: { swatch: Swatch; className?: string }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");

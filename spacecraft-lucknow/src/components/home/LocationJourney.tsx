@@ -7,13 +7,13 @@ import { Arrow } from "@/components/ui/Button";
 import { site } from "@/lib/site";
 
 /**
- * "Find us" — a map that flies in as you scroll:
+ * "Find us", a map that flies in as you scroll:
  * Lucknow → Phoenix Palassio → the Space Craft location.
  *
  * It shows real satellite imagery (Esri World Imagery) drawn with the
  * open-source MapLibre library, with place names layered on top.
  *
- * The map cannot be dragged or zoomed by hand — scrolling drives the camera,
+ * The map cannot be dragged or zoomed by hand, scrolling drives the camera,
  * so it never traps the page scroll on phones.
  */
 
@@ -62,7 +62,7 @@ type MapLibrary = {
 
 type Shot = { at: number; center: [number, number]; zoom: number; pitch: number; bearing: number };
 
-/** The camera path. "at" is how far through the scroll (0–1) each shot is reached. */
+/** The camera path. "at" is how far through the scroll (0 to 1) each shot is reached. */
 const shots: Shot[] = [
   { at: 0, center: [80.9462, 26.8467], zoom: 10.3, pitch: 0, bearing: 0 },
   { at: 0.4, center: landmark.coordinates, zoom: 15.4, pitch: 55, bearing: 25 },
@@ -83,7 +83,7 @@ const steps = [
     until: 2,
     kicker: "You have arrived",
     title: `About ${site.location.distanceKm} km from ${landmark.name}.`,
-    text: `${site.location.label} — ${site.location.premises}.`,
+    text: `${site.location.label}, ${site.location.premises}.`,
   },
 ];
 

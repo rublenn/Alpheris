@@ -6,7 +6,7 @@ import { notifyNewOrder } from "@/lib/notify";
 
 /**
  * Backup confirmation from Razorpay's servers. If the customer closes the tab
- * right after paying, the browser never reports back — this webhook still
+ * right after paying, the browser never reports back, this webhook still
  * marks the order paid. Set it up in Razorpay Dashboard → Webhooks with the
  * URL https://<your-site>/api/razorpay/webhook, events "payment.captured" and
  * "order.paid", and put the same secret in RAZORPAY_WEBHOOK_SECRET.

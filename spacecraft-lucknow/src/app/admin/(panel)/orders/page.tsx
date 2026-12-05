@@ -27,7 +27,7 @@ export default async function AdminOrders({ searchParams }: PageProps<"/admin/or
 
   const tabs = [
     { value: "", label: "All (excl. unpaid)" },
-    { value: "paid", label: "New — paid" },
+    { value: "paid", label: "New: paid" },
     { value: "processing", label: "Preparing" },
     { value: "shipped", label: "Out for delivery" },
     { value: "delivered", label: "Delivered" },

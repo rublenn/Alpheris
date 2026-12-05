@@ -14,7 +14,6 @@ export function Hero() {
         <div className="grid flex-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="relative z-10 lg:col-span-6 lg:pr-6">
             <p className="eyebrow flex items-center gap-3">
-              <span className="metal-line h-px w-8" />
               {site.storeName} · Lucknow
             </p>
 
@@ -23,7 +22,7 @@ export function Hero() {
             </h1>
 
             <p className="mt-6 hidden max-w-xl text-[17px] leading-relaxed text-muted sm:block">
-              Louvers, wall panels, laminates, UV marble, plywood, doors and hardware — curated for homes and
+              Louvers, wall panels, laminates, UV marble, plywood, doors and hardware, curated for homes and
               commercial spaces across Lucknow.
             </p>
 

@@ -32,7 +32,7 @@ export function Work() {
         <SectionHeader index="05" eyebrow="Proof of work" title="Spaces our *materials* shaped.">
           Drag to browse projects.
           <span className="mt-3 block text-[13px] text-accent-deep">
-            Placeholder project cards — real project photos will be added here.
+            Placeholder project cards, real project photos will be added here.
           </span>
         </SectionHeader>
       </div>
@@ -71,7 +71,7 @@ export function Work() {
                     <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#fff]/75">
                       {String(i + 1).padStart(2, "0")} · Photos coming soon
                     </p>
-                    <h3 className="display mt-2 text-[1.9rem] leading-tight !text-[#fff]">{project.type}</h3>
+                    <h3 className="display plain mt-2 text-[1.9rem] leading-tight !text-[#fff]">{project.type}</h3>
                   </div>
                 </div>
               </motion.li>

@@ -31,7 +31,7 @@ export default async function AdminHome() {
         </p>
       ) : isTestMode() ? (
         <p className="mb-8 border border-accent/40 p-4 text-[14px] text-accent-deep">
-          Razorpay is in TEST mode — payments are not real. Switch to live keys before launch.
+          Razorpay is in TEST mode. Payments are not real. Switch to live keys before launch.
         </p>
       ) : null}
 

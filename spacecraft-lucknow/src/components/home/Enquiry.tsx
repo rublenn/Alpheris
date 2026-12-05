@@ -38,7 +38,6 @@ export function Enquiry() {
           <Reveal>
             <p className="eyebrow flex items-center gap-4">
               <span className="text-muted">07</span>
-              <span className="h-px w-10 metal-line" />
               Contact & enquiry
             </p>
           </Reveal>
@@ -125,7 +124,7 @@ export function Enquiry() {
             </button>
             <p role="status" className="mt-4 text-[13px] leading-relaxed text-muted">
               {sent
-                ? "WhatsApp has opened in a new tab — press send there to deliver your message."
+                ? "WhatsApp has opened in a new tab. Press send there to deliver your message."
                 : "This opens WhatsApp with your message ready to send. Nothing is stored on this website."}
             </p>
           </form>

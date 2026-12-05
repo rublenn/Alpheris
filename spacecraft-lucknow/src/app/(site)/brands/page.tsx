@@ -35,7 +35,7 @@ export default async function BrandsPage() {
                         </span>
                       )}
                     </h2>
-                    <p className="text-[12px] uppercase tracking-[0.16em] text-muted">{cats.join(" · ") || "—"}</p>
+                    <p className="text-[12px] uppercase tracking-[0.16em] text-muted">{cats.join(" · ") || ""}</p>
                     <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-deep">
                       {items.length} products
                       <Arrow className="transition-transform duration-500 ease-luxe group-hover:translate-x-1" />
