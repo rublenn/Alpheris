@@ -17,8 +17,8 @@ export function Hero() {
               {site.storeName} · Lucknow
             </p>
 
-            <h1 className="display mt-4 text-[clamp(2.6rem,6vw,5.8rem)] sm:mt-6">
-              Materials that shape <span className="metal-text italic">remarkable</span> spaces.
+            <h1 className="display mt-4 text-[clamp(2.4rem,5.2vw,5rem)] sm:mt-6">
+              Ghar banne se pehle hi, dekhiye apne <span className="metal-text italic">sapno ka</span> final look!
             </h1>
 
             <p className="mt-6 hidden max-w-xl text-[17px] leading-relaxed text-muted sm:block">
