@@ -1,5 +1,5 @@
-import { SceneBackground } from "@/components/home/SceneBackground";
 import { Hero } from "@/components/home/Hero";
+import { DesignOffer } from "@/components/home/DesignOffer";
 import { Categories } from "@/components/home/Categories";
 import { Brands } from "@/components/home/Brands";
 import { Products } from "@/components/home/Products";
@@ -14,7 +14,7 @@ import { coverImage } from "@/lib/shop-types";
 import type { Category, Swatch } from "@/lib/catalog";
 import type { BrandTeaser } from "@/components/home/Brands";
 
-const neutral: Swatch = { kind: "panel", base: "#3a3734", shade: "#2a2826", light: "#4a4642" };
+const neutral: Swatch = { kind: "panel", base: "#c9ced3", shade: "#a3aab2", light: "#e9ecef" };
 
 // Structured data helps Google understand the business. Only confirmed facts.
 const jsonLd = {
@@ -70,8 +70,8 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <SceneBackground />
       <Hero />
+      <DesignOffer autoOpen />
       <Categories categories={categories} />
       <Brands brands={brands} />
       <Products />

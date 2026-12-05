@@ -45,7 +45,7 @@ export function Work() {
           drag="x"
           dragConstraints={frame}
           dragElastic={0.08}
-          data-cursor="Drag"
+         
           className="flex w-max cursor-grab gap-5 active:cursor-grabbing"
         >
           {projects.map((project, i) => {

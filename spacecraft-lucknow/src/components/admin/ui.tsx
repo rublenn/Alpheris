@@ -83,9 +83,9 @@ export function Check({ label, name, defaultChecked }: { label: string; name: st
 export function Pill({ children, tone = "muted" }: { children: ReactNode; tone?: "muted" | "good" | "warn" | "bad" | "gold" }) {
   const tones = {
     muted: "border-line text-muted",
-    good: "border-emerald-400/40 text-emerald-300",
-    warn: "border-amber-400/40 text-amber-300",
-    bad: "border-red-400/40 text-red-300",
+    good: "border-emerald-600/40 text-emerald-700",
+    warn: "border-amber-600/40 text-amber-700",
+    bad: "border-red-600/40 text-red-700",
     gold: "border-accent/50 text-accent-deep",
   };
   return <span className={`inline-block border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${tones[tone]}`}>{children}</span>;

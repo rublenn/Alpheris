@@ -377,3 +377,18 @@ export async function updateOrderStatus(_prev: FormState, fd: FormData): Promise
   refresh();
   return { ok: "Status updated." };
 }
+
+// ───────────── free 3D design requests ─────────────
+
+const DESIGN_STATUSES = ["new", "contacted", "design_sent", "closed"];
+
+export async function updateDesignRequest(fd: FormData) {
+  await requireAdmin();
+  const status = text(fd, "status");
+  if (!DESIGN_STATUSES.includes(status)) return;
+  await adminDb()
+    .from("design_requests")
+    .update({ status, admin_notes: text(fd, "admin_notes").slice(0, 2000) })
+    .eq("id", text(fd, "id"));
+  refresh();
+}

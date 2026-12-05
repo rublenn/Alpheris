@@ -68,3 +68,37 @@ export async function notifyNewOrder(orderId: string) {
     await db.from("orders").update({ alert_sent_at: null }).eq("id", orderId);
   }
 }
+
+/** Emails the shop about a new free-3D-design request (same Resend settings as orders). */
+export async function notifyDesignRequest(r: { id: string; name: string; phone: string; area: number | null; type: string | null; notes: string; hasPlan: boolean }) {
+  const key = process.env.RESEND_API_KEY;
+  const to = (process.env.ORDER_ALERT_EMAIL ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (!key || !to.length) return;
+  const site = process.env.URL ?? "https://www.plymall.in";
+  const text = [
+    `New free 3D design request from ${r.name}`,
+    "",
+    `Phone: +91 ${r.phone}`,
+    `Carpet area: ${r.area ? `${r.area} sq ft` : "not given"}`,
+    r.type ? `Property: ${r.type}` : "",
+    `Floor plan: ${r.hasPlan ? "uploaded" : "not uploaded"}`,
+    r.notes ? `Notes: ${r.notes}` : "",
+    "",
+    `Open in admin: ${site}/admin/design-requests`,
+  ].filter((l) => l !== "").join("\n");
+  try {
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: process.env.ORDER_ALERT_FROM || "Space Craft Orders <onboarding@resend.dev>",
+        to,
+        subject: `🏠 Free 3D design request — ${r.name}`,
+        text,
+        html: `<pre style="font:14px/1.5 sans-serif;white-space:pre-wrap">${esc(text)}</pre>`,
+      }),
+    });
+  } catch {
+    // An email problem must never lose the lead; it is already saved.
+  }
+}

@@ -18,7 +18,7 @@ export function Marquee() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex h-[58px] items-center overflow-hidden border-t border-line bg-ivory/95"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex h-[58px] items-center overflow-hidden border-t border-line bg-ivory"
     >
       <div className="flex w-max animate-marquee">
         {row}

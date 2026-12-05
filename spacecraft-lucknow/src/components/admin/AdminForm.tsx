@@ -29,8 +29,8 @@ export function AdminForm({
       {children}
       <div className="mt-5 flex flex-wrap items-center gap-4">
         <SubmitButton label={submitLabel} />
-        {state.error && <p role="alert" className="text-[13px] text-red-300">{state.error}</p>}
-        {state.ok && <p role="status" className="text-[13px] text-emerald-300">{state.ok}</p>}
+        {state.error && <p role="alert" className="text-[13px] text-red-700">{state.error}</p>}
+        {state.ok && <p role="status" className="text-[13px] text-emerald-700">{state.ok}</p>}
       </div>
     </form>
   );
@@ -40,7 +40,7 @@ export function SubmitButton({ label, variant = "solid" }: { label: string; vari
   const { pending } = useFormStatus();
   const style =
     variant === "danger"
-      ? "border border-red-400/50 text-red-300 hover:bg-red-500/10"
+      ? "border border-red-600/50 text-red-700 hover:bg-red-500/10"
       : variant === "ghost"
         ? "border border-line text-ink hover:border-ink/40"
         : "bg-accent text-ivory hover:bg-accent-deep";

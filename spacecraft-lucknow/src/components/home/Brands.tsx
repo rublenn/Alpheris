@@ -103,7 +103,7 @@ function BrandCard({
       transition={{ duration: 0.8, ease }}
       onPointerEnter={(e) => e.pointerType === "mouse" && onOpen()}
       onClick={onOpen}
-      data-cursor={expanded ? undefined : "Open"}
+     
       className={`relative min-w-0 cursor-pointer overflow-hidden border transition-[background-color,border-color,box-shadow] duration-700 lg:basis-0 ${
         open
           ? "border-accent/50 bg-ivory shadow-[0_40px_70px_-45px_rgba(37,37,37,0.45)]"

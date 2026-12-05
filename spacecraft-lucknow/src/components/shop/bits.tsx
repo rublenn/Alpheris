@@ -105,9 +105,9 @@ export function Price({ paise, salePaise, className = "" }: { paise: number | nu
 }
 
 const badgeTone: Record<Availability, string> = {
-  "in-stock": "border-emerald-400/40 text-emerald-300",
+  "in-stock": "border-emerald-600/40 text-emerald-700",
   "low-stock": "border-accent/60 text-accent-deep",
-  "out-of-stock": "border-red-400/40 text-red-300",
+  "out-of-stock": "border-red-600/40 text-red-700",
   "on-request": "border-line text-muted",
 };
 

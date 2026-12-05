@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type RefObject } from "react";
-import { useScroll, useTransform } from "framer-motion";
+import { useMotionValue } from "framer-motion";
 
 /**
  * For phones and tablets (no mouse to hover with):
@@ -15,9 +15,9 @@ export function useTouchReveal(ref: RefObject<HTMLElement | null>) {
   const [touch, setTouch] = useState(false);
   const [seen, setSeen] = useState(false);
 
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const rotateX = useTransform(scrollYProgress, [0, 0.3, 0.75, 1], [26, 0, 0, -18]);
-  const scale = useTransform(scrollYProgress, [0, 0.3, 0.75, 1], [0.9, 1, 1, 0.94]);
+  // The scroll tilt is switched off (the site is kept calm); values stay neutral.
+  const rotateX = useMotionValue(0);
+  const scale = useMotionValue(1);
 
   // Is this a touch device (and is motion welcome)?
   useEffect(() => {

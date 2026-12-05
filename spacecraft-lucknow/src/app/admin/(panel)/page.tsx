@@ -12,10 +12,11 @@ export const metadata = { title: "Dashboard" };
 export default async function AdminHome() {
   const admin = await requireAdmin();
   const db = adminDb();
-  const [products, toShip, recent] = await Promise.all([
+  const [products, toShip, recent, leads] = await Promise.all([
     db.from("products").select("id", { count: "exact", head: true }),
     db.from("orders").select("id", { count: "exact", head: true }).in("status", ["paid", "processing"]),
     db.from("orders").select("id, order_number, status, customer_name, total_paise, created_at").order("created_at", { ascending: false }).limit(8),
+    db.from("design_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
   ]);
 
   return (
@@ -25,7 +26,7 @@ export default async function AdminHome() {
       </AdminHeader>
 
       {!isRazorpayConfigured() ? (
-        <p className="mb-8 border border-amber-400/40 p-4 text-[14px] text-amber-200">
+        <p className="mb-8 border border-amber-600/40 p-4 text-[14px] text-amber-700">
           Online payment is OFF: Razorpay keys are not set. Customers can add to cart but cannot pay yet.
         </p>
       ) : isTestMode() ? (
@@ -34,8 +35,9 @@ export default async function AdminHome() {
         </p>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-3">
         <Stat label="Orders to prepare / ship" value={toShip.count ?? 0} href="/admin/orders?status=paid" />
+        <Stat label="New 3D design requests" value={leads.count ?? 0} href="/admin/design-requests?status=new" />
         <Stat label="Products" value={products.count ?? 0} href="/admin/products" />
       </div>
 

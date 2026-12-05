@@ -19,7 +19,7 @@ export default async function AdminBrands({ searchParams }: PageProps<"/admin/br
   return (
     <>
       <AdminHeader title="Brands" />
-      {typeof error === "string" && <p role="alert" className="mb-6 text-[14px] text-red-300">{error}</p>}
+      {typeof error === "string" && <p role="alert" className="mb-6 text-[14px] text-red-700">{error}</p>}
       <div className="grid gap-8 xl:grid-cols-[1fr_380px]">
         <div className="overflow-x-auto border border-line">
           <table className="w-full min-w-[560px] text-left text-[14px]">

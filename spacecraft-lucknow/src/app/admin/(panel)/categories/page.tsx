@@ -19,7 +19,7 @@ export default async function AdminCategories({ searchParams }: PageProps<"/admi
   return (
     <>
       <AdminHeader title="Categories" />
-      {typeof error === "string" && <p role="alert" className="mb-6 text-[14px] text-red-300">{error}</p>}
+      {typeof error === "string" && <p role="alert" className="mb-6 text-[14px] text-red-700">{error}</p>}
 
       <div className="grid gap-8 xl:grid-cols-[1fr_380px]">
         <div className="overflow-x-auto border border-line">

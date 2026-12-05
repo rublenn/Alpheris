@@ -139,15 +139,15 @@ export default function LocationJourney() {
   const [step, setStep] = useState(0);
   const [status, setStatus] = useState<"waiting" | "ready" | "failed">("waiting");
   const [credit, setCredit] = useState("");
-  const [still, setStill] = useState(false); // true when the visitor prefers reduced motion
+  const still = true; // fly-in animation off: the map shows the shop straight away
 
   useEffect(() => {
     const el = section.current;
     const box = holder.current;
     if (!el || !box) return;
 
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setStill(calm);
+    // The fly-in is switched off for everyone (the site is kept calm): the map opens at the shop.
+    const calm = true;
 
     let map: MapLike | null = null;
     let cancelled = false;

@@ -30,9 +30,9 @@ export default async function EditProduct({ params, searchParams }: PageProps<"/
           View on site ↗
         </Link>
       </AdminHeader>
-      {sp.created && <p className="mb-6 border border-emerald-400/40 p-4 text-[14px] text-emerald-200">Product created. Now add photos and at least one option with a price.</p>}
-      {typeof sp.error === "string" && <p role="alert" className="mb-6 text-[14px] text-red-300">{sp.error}</p>}
-      {!variants?.length && <p className="mb-6 border border-amber-400/40 p-4 text-[14px] text-amber-200">This product has no options yet, so it is not shown on the website. Add one below.</p>}
+      {sp.created && <p className="mb-6 border border-emerald-600/40 p-4 text-[14px] text-emerald-700">Product created. Now add photos and at least one option with a price.</p>}
+      {typeof sp.error === "string" && <p role="alert" className="mb-6 text-[14px] text-red-700">{sp.error}</p>}
+      {!variants?.length && <p className="mb-6 border border-amber-600/40 p-4 text-[14px] text-amber-700">This product has no options yet, so it is not shown on the website. Add one below.</p>}
 
       <div className="grid gap-8 2xl:grid-cols-2">
         <section className={card}>

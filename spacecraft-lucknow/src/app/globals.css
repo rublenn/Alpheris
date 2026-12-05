@@ -1,22 +1,21 @@
 @import "tailwindcss";
 
 /*
- * SPACE CRAFT DESIGN SYSTEM — "Charcoal Lounge" (dark charcoal + gold).
+ * SPACE CRAFT DESIGN SYSTEM — "Silver & White".
  * Change a colour here and it updates across the whole site.
- * The names are kept from the original light theme so components need no
- * changes: "ivory" is now the page background, "ink" the main text colour,
- * "white" the raised card surface and "beige" the alternate section band.
+ * Names: "ivory" = page background, "white" = cards, "beige" = alternate
+ * section band, "ink" = main text, "accent" = silver lines and details,
+ * "accent-deep" = darker silver for small text that must stay readable.
  */
 @theme {
-  --color-white: #252321;
-  --color-ivory: #1e1d1b;
-  --color-beige: #2a2826;
-  --color-accent: #c9a06a;
-  /* Lighter gold for small text, so it stays readable on charcoal. */
-  --color-accent-deep: #d6b27e;
-  --color-ink: #f2eee6;
-  --color-muted: #a8a196;
-  --color-line: #3a3734;
+  --color-white: #ffffff;
+  --color-ivory: #f4f5f7;
+  --color-beige: #e9ecef;
+  --color-accent: #a3aab2;
+  --color-accent-deep: #5b636c;
+  --color-ink: #1f2328;
+  --color-muted: #5f6670;
+  --color-line: #d8dce1;
 
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-instrument), ui-serif, Georgia, serif;
@@ -33,14 +32,9 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
-}
-
-/* When the smooth-scroll script is active it handles easing itself. */
-html.lenis {
-  scroll-behavior: auto;
 }
 
 body {
@@ -50,7 +44,7 @@ body {
 }
 
 ::selection {
-  background: var(--color-accent);
+  background: var(--color-ink);
   color: var(--color-white);
 }
 
@@ -77,8 +71,8 @@ body {
   /* Fine technical grid used as a subtle "futuristic" backdrop. */
   .blueprint {
     background-image:
-      linear-gradient(to right, rgb(242 238 230 / 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(242 238 230 / 0.04) 1px, transparent 1px);
+      linear-gradient(to right, rgb(31 35 40 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(31 35 40 / 0.045) 1px, transparent 1px);
     background-size: 72px 72px;
   }
 }

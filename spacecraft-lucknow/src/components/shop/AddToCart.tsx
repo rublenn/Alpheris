@@ -46,7 +46,7 @@ export function AddToCart({ productName, variants, priceUnit }: { productName: s
       {variants.length > 1 && (
         <fieldset className="mt-8">
           <legend className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">{withPhotos ? `Choose a design (${variants.length})` : "Choose an option"}</legend>
-          <div className={withPhotos ? "grid max-h-[420px] grid-cols-4 gap-2 overflow-y-auto pr-1 sm:grid-cols-6" : "flex flex-wrap gap-2"} data-lenis-prevent>
+          <div className={withPhotos ? "grid max-h-[420px] grid-cols-4 gap-2 overflow-y-auto pr-1 sm:grid-cols-6" : "flex flex-wrap gap-2"}>
             {variants.map((v) => (
               <label
                 key={v.id}

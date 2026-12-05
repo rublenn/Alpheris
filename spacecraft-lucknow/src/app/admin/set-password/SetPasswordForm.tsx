@@ -19,7 +19,7 @@ export function SetPasswordForm() {
   if (message.ok) {
     return (
       <div className="mt-6 space-y-4">
-        <p role="status" className="text-[14px] text-emerald-300">{message.ok}</p>
+        <p role="status" className="text-[14px] text-emerald-700">{message.ok}</p>
         <Link href="/admin/login" className="flex h-12 items-center justify-center bg-accent text-[12px] font-semibold uppercase tracking-[0.2em] text-ivory hover:bg-accent-deep">
           Go to login
         </Link>
@@ -59,7 +59,7 @@ export function SetPasswordForm() {
         <label htmlFor="confirm" className={labelClass}>Type it again</label>
         <input id="confirm" name="confirm" type="password" minLength={10} required autoComplete="new-password" className={inputClass} />
       </div>
-      {message.error && <p role="alert" className="text-[13px] text-red-300">{message.error}</p>}
+      {message.error && <p role="alert" className="text-[13px] text-red-700">{message.error}</p>}
       <button type="submit" disabled={busy} className="h-12 w-full bg-accent text-[12px] font-semibold uppercase tracking-[0.2em] text-ivory hover:bg-accent-deep disabled:opacity-50">
         {busy ? "Saving…" : "Save password"}
       </button>

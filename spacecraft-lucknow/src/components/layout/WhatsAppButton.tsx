@@ -13,7 +13,7 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Chat with ${site.fullName} on WhatsApp`}
-      className="group fixed bottom-[76px] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-[#ffffff] shadow-[0_10px_30px_-8px_rgba(0,0,0,0.6)] transition-transform duration-300 hover:scale-110 sm:right-6 sm:h-16 sm:w-16"
+      className="group fixed bottom-[76px] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-[#ffffff] shadow-[0_10px_30px_-8px_rgba(31,35,40,0.35)] transition-transform duration-300 hover:scale-110 sm:right-6 sm:h-16 sm:w-16"
     >
       <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-30 [animation-duration:2.4s]" />
       <svg viewBox="0 0 32 32" aria-hidden="true" className="relative h-7 w-7 sm:h-8 sm:w-8" fill="currentColor">

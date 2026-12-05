@@ -28,7 +28,7 @@ export function TrackForm() {
           {pending ? "Checking…" : "Track"}
         </button>
       </form>
-      {state.error && <p role="alert" className="mt-6 text-[14px] text-red-300">{state.error}</p>}
+      {state.error && <p role="alert" className="mt-6 text-[14px] text-red-700">{state.error}</p>}
       {state.order && (
         <div className="mt-14">
           <OrderDetails order={state.order} showAddress={false} />

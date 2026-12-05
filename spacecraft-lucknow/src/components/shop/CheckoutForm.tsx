@@ -96,7 +96,7 @@ export function CheckoutForm({ deliveryPaise, paymentsEnabled }: { deliveryPaise
       description: `Order ${p.orderNumber}`,
       prefill: p.prefill,
       notes: { order_number: p.orderNumber },
-      theme: { color: "#c9a06a" },
+      theme: { color: "#1f2328" },
       handler: async (response: RazorpayResponse) => {
         setMessage("Payment received — confirming your order…");
         const confirmed = await confirmPayment(response).catch(() => null);
@@ -148,9 +148,9 @@ export function CheckoutForm({ deliveryPaise, paymentsEnabled }: { deliveryPaise
                 defaultValue={f.name === "city" ? "Lucknow" : f.name === "state" ? "Uttar Pradesh" : undefined}
                 aria-invalid={Boolean(errors[f.name])}
                 aria-describedby={errors[f.name] ? `${f.name}-error` : undefined}
-                className={`${inputClass} ${errors[f.name] ? "border-red-400" : ""} ${f.readOnly ? "cursor-not-allowed text-muted" : ""}`}
+                className={`${inputClass} ${errors[f.name] ? "border-red-600" : ""} ${f.readOnly ? "cursor-not-allowed text-muted" : ""}`}
               />
-              {errors[f.name] && <p id={`${f.name}-error`} className="mt-2 text-[12px] text-red-300">{errors[f.name]}</p>}
+              {errors[f.name] && <p id={`${f.name}-error`} className="mt-2 text-[12px] text-red-700">{errors[f.name]}</p>}
             </div>
           ))}
           <div className="sm:col-span-2">
@@ -180,9 +180,9 @@ export function CheckoutForm({ deliveryPaise, paymentsEnabled }: { deliveryPaise
                   maxLength={f.name === "gstin" ? 15 : 120}
                   aria-invalid={Boolean(errors[f.name])}
                   aria-describedby={errors[f.name] ? `${f.name}-error` : undefined}
-                  className={`${inputClass} ${f.name === "gstin" ? "uppercase" : ""} ${errors[f.name] ? "border-red-400" : ""}`}
+                  className={`${inputClass} ${f.name === "gstin" ? "uppercase" : ""} ${errors[f.name] ? "border-red-600" : ""}`}
                 />
-                {errors[f.name] && <p id={`${f.name}-error`} className="mt-2 text-[12px] text-red-300">{errors[f.name]}</p>}
+                {errors[f.name] && <p id={`${f.name}-error`} className="mt-2 text-[12px] text-red-700">{errors[f.name]}</p>}
               </div>
             ))}
           </div>
@@ -198,7 +198,7 @@ export function CheckoutForm({ deliveryPaise, paymentsEnabled }: { deliveryPaise
                 <span className="min-w-0">
                   <span className="text-ink">{l.productName}</span>
                   <span className="block text-[12px] text-muted">{l.variantLabel} × {l.quantity}</span>
-                  {l.problem && <span className="block text-[12px] text-red-300">{l.problem}</span>}
+                  {l.problem && <span className="block text-[12px] text-red-700">{l.problem}</span>}
                 </span>
                 <span className="shrink-0">{l.unitPricePaise != null ? formatINR(l.unitPricePaise * l.quantity) : "—"}</span>
               </li>
@@ -244,7 +244,7 @@ export function CheckoutForm({ deliveryPaise, paymentsEnabled }: { deliveryPaise
               {busy ? "Please wait…" : `Pay ${formatINR(total)}`}
             </button>
           )}
-          {hasProblems && <p className="mt-3 text-[12px] text-red-300"><Link href="/cart" className="underline">Go back to the cart</Link> to fix the marked items.</p>}
+          {hasProblems && <p className="mt-3 text-[12px] text-red-700"><Link href="/cart" className="underline">Go back to the cart</Link> to fix the marked items.</p>}
           {paymentsEnabled && (
             <p className="mt-4 text-[12px] leading-relaxed text-muted">
               By paying you agree to our <Link href="/legal/terms" className="underline">Terms</Link> and{" "}

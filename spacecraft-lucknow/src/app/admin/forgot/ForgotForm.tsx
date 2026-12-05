@@ -12,8 +12,8 @@ export function ForgotForm() {
         <label htmlFor="email" className={labelClass}>Your admin email</label>
         <input id="email" name="email" type="email" required autoComplete="username" className={inputClass} />
       </div>
-      {state.error && <p role="alert" className="text-[13px] text-red-300">{state.error}</p>}
-      {state.ok && <p role="status" className="text-[13px] text-emerald-300">{state.ok}</p>}
+      {state.error && <p role="alert" className="text-[13px] text-red-700">{state.error}</p>}
+      {state.ok && <p role="status" className="text-[13px] text-emerald-700">{state.ok}</p>}
       <button type="submit" disabled={pending} className="h-12 w-full bg-accent text-[12px] font-semibold uppercase tracking-[0.2em] text-ivory hover:bg-accent-deep disabled:opacity-50">
         {pending ? "Sending…" : "Email me a link"}
       </button>

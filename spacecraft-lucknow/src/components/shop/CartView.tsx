@@ -50,7 +50,7 @@ export function CartView() {
                   {l.unitPricePaise != null ? formatINR(l.unitPricePaise * l.quantity) : "—"}
                 </p>
               </div>
-              {l.problem && <p className="mt-2 text-[13px] text-red-300">{l.problem}</p>}
+              {l.problem && <p className="mt-2 text-[13px] text-red-700">{l.problem}</p>}
               <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
                 <div className="flex h-10 items-stretch border border-line">
                   <button type="button" aria-label={`One less ${l.productName}`} onClick={() => setQuantity(l.variantId, l.quantity - 1)} className="w-10 text-ink hover:bg-white">−</button>
@@ -91,7 +91,7 @@ export function CartView() {
             </div>
           </dl>
           {hasProblems && (
-            <p className="mt-6 text-[13px] text-red-300">Please fix the items marked above before checking out.</p>
+            <p className="mt-6 text-[13px] text-red-700">Please fix the items marked above before checking out.</p>
           )}
           {hasProblems ? (
             <span className="mt-6 flex h-12 cursor-not-allowed items-center justify-center bg-line text-[12px] font-semibold uppercase tracking-[0.2em] text-muted">

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-/** Fades and lifts its children into place the first time they scroll into view. */
+/** Gently fades its children in the first time they scroll into view. */
 export function Reveal({
   children,
   delay = 0,
@@ -18,20 +18,17 @@ export function Reveal({
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 28 }}
+      initial={{ opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 0.9, delay, ease }}
+      transition={{ duration: 0.45, delay: Math.min(delay, 0.15), ease }}
     >
       {children}
     </motion.div>
   );
 }
 
-/**
- * Heading whose words rise up from behind a mask, one after another.
- * Wrap a word in *asterisks* to set it in accent italics.
- */
+/** Heading. Wrap a word in *asterisks* to set it in accent italics. (No animation — kept calm.) */
 export function RevealHeading({
   text,
   as: Tag = "h2",
@@ -43,23 +40,17 @@ export function RevealHeading({
 }) {
   const words = text.split(" ");
   return (
-    <Tag className={className} aria-label={text.replaceAll("*", "")}>
+    <Tag className={className}>
       {words.map((raw, i) => {
-        const accent = raw.startsWith("*");
         const word = raw.replaceAll("*", "");
-        return (
-          <span key={i} aria-hidden="true" className="inline-block overflow-hidden pb-[0.12em] align-bottom">
-            <motion.span
-              className={`inline-block ${accent ? "italic text-accent-deep" : ""}`}
-              initial={{ y: "110%" }}
-              whileInView={{ y: 0 }}
-              viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-              transition={{ duration: 0.95, delay: i * 0.055, ease }}
-            >
-              {word}
-              {i < words.length - 1 ? " " : ""}
-            </motion.span>
+        const sep = i < words.length - 1 ? " " : "";
+        return raw.startsWith("*") ? (
+          <span key={i}>
+            <span className="italic text-accent-deep">{word}</span>
+            {sep}
           </span>
+        ) : (
+          <span key={i}>{word + sep}</span>
         );
       })}
     </Tag>

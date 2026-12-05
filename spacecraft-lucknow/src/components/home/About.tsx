@@ -1,8 +1,5 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { categories } from "@/lib/catalog";
 import { MaterialSwatch } from "@/components/ui/MaterialSwatch";
 import { Reveal, RevealHeading } from "@/components/ui/Reveal";
@@ -16,30 +13,10 @@ const facts = [
 ];
 
 export function About() {
-  const root = useRef<HTMLElement>(null);
 
-  // Subtle parallax: the two material boards drift at different speeds.
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const mm = gsap.matchMedia(root);
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
-        gsap.fromTo(
-          el,
-          { yPercent: Number(el.dataset.parallax) },
-          {
-            yPercent: -Number(el.dataset.parallax),
-            ease: "none",
-            scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: 0.5 },
-          },
-        );
-      });
-    });
-    return () => mm.revert();
-  }, []);
 
   return (
-    <section id="about" ref={root} className="overflow-hidden bg-white/75 py-24 lg:py-40">
+    <section id="about" className="overflow-hidden bg-white/75 py-24 lg:py-40">
       <div className="shell grid gap-16 lg:grid-cols-12 lg:items-center">
         <div className="relative mx-auto aspect-[5/6] w-full max-w-md lg:col-span-5 lg:max-w-none">
           <div data-parallax="6" className="absolute left-0 top-0 h-[78%] w-[68%] overflow-hidden bg-beige">
