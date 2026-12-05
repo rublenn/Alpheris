@@ -48,21 +48,36 @@ export default async function HomePage() {
   });
 
   // Each brand with the categories and a few products it has in the shop.
-  const brands: BrandTeaser[] = catalog.brands.map((b) => {
-    const items = catalog.products.filter((p) => p.brand?.slug === b.slug);
-    return {
-      slug: b.slug,
-      name: b.name,
-      isSample: b.isSample,
-      categoryNames: [...new Set(items.map((p) => p.category.name))],
-      products: items.slice(0, 3).map((p) => ({
-        slug: p.slug,
-        name: p.name,
-        swatch: p.swatch ?? p.category.swatch,
-        image: coverImage(p)?.url ?? null,
-      })),
-    };
-  });
+  const brands: BrandTeaser[] = catalog.brands
+    .map((b) => {
+      const items = catalog.products.filter((p) => p.brand?.slug === b.slug);
+      // Spread the photos across the brand's products: one design from each, then the next, and so on.
+      const perProduct = items.map((p) =>
+        p.variants
+          .filter((v) => v.thumbUrl ?? v.imageUrl)
+          .map((v) => ({ url: (v.thumbUrl ?? v.imageUrl)!, alt: `${p.name}, ${v.label}`, href: `/products/${p.slug}` })),
+      );
+      const photos: BrandTeaser["photos"] = [];
+      for (let k = 0; photos.length < 4 && perProduct.some((l) => l[k]); k++) {
+        for (const list of perProduct) if (list[k] && photos.length < 4) photos.push(list[k]);
+      }
+      if (!photos.length) {
+        for (const p of items) {
+          const c = coverImage(p);
+          if (c && photos.length < 4) photos.push({ url: c.url, alt: p.name, href: `/products/${p.slug}` });
+        }
+      }
+      return {
+        slug: b.slug,
+        name: b.name,
+        isSample: b.isSample,
+        categoryNames: [...new Set(items.map((p) => p.category.name))],
+        productCount: items.length,
+        photos,
+        swatch: items[0]?.swatch ?? items[0]?.category.swatch ?? null,
+      };
+    })
+    .filter((b) => b.productCount > 0);
 
   return (
     <>
