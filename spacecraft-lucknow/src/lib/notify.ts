@@ -70,7 +70,72 @@ export async function notifyNewOrder(orderId: string) {
 }
 
 /** Emails the shop about a new free-3D-design request (same Resend settings as orders). */
-export async function notifyDesignRequest(r: { id: string; name: string; phone: string; area: number | null; type: string | null; notes: string; hasPlan: boolean }) {
+type DesignRequestAlert = { id: string; name: string; phone: string; area: number | null; type: string | null; notes: string; hasPlan: boolean };
+
+/** Tell the shop about a new free 3D design request: WhatsApp and/or email, whichever is set up. */
+export async function notifyDesignRequest(r: DesignRequestAlert) {
+  await Promise.all([whatsappDesignRequest(r), emailDesignRequest(r)]);
+}
+
+/**
+ * WhatsApp alert through Meta's WhatsApp Cloud API, sent from the shop's
+ * business sender number to the staff numbers in WHATSAPP_ALERT_TO.
+ * Uses an approved message template (required for business-started chats).
+ *
+ * Netlify environment variables:
+ *   WHATSAPP_TOKEN            permanent access token (system user), secret
+ *   WHATSAPP_PHONE_NUMBER_ID  "Phone number ID" of the sender number
+ *   WHATSAPP_ALERT_TO         receiving numbers with country code, comma separated, e.g. 918882226272
+ *   WHATSAPP_TEMPLATE         template name (default design_request_alert)
+ *   WHATSAPP_TEMPLATE_LANG    template language code (default en)
+ * The template body has 5 variables: name, phone, carpet area, property, floor plan.
+ */
+async function whatsappDesignRequest(r: DesignRequestAlert) {
+  const token = process.env.WHATSAPP_TOKEN;
+  const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+  const to = (process.env.WHATSAPP_ALERT_TO ?? "").split(",").map((s) => s.replace(/\D/g, "")).filter((s) => s.length >= 10);
+  if (!token || !phoneId || !to.length) return;
+  const version = process.env.WHATSAPP_GRAPH_VERSION || "v23.0";
+  // Template variables may not contain new lines, tabs or long runs of spaces.
+  const clean = (v: string) => v.replace(/[\r\n\t]+/g, " ").replace(/ {2,}/g, " ").trim().slice(0, 200) || "-";
+  const params = [
+    r.name,
+    `+91 ${r.phone}`,
+    r.area ? `${r.area} sq ft` : "not given",
+    r.type || "not given",
+    r.hasPlan ? "uploaded (see admin panel)" : "not uploaded",
+  ].map((text) => ({ type: "text", text: clean(text) }));
+
+  await Promise.all(
+    to.map(async (number) => {
+      try {
+        const res = await fetch(`https://graph.facebook.com/${version}/${phoneId}/messages`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messaging_product: "whatsapp",
+            to: number,
+            type: "template",
+            template: {
+              name: process.env.WHATSAPP_TEMPLATE || "design_request_alert",
+              language: { code: process.env.WHATSAPP_TEMPLATE_LANG || "en" },
+              components: [{ type: "body", parameters: params }],
+            },
+          }),
+        });
+        if (!res.ok) {
+          const body = (await res.text()).slice(0, 300);
+          console.error(`WhatsApp alert failed for request ${r.id} (${res.status}): ${body}`);
+        }
+      } catch (e) {
+        // A WhatsApp problem must never lose the lead; it is already saved.
+        console.error(`WhatsApp alert failed for request ${r.id}:`, e instanceof Error ? e.message : e);
+      }
+    }),
+  );
+}
+
+async function emailDesignRequest(r: DesignRequestAlert) {
   const key = process.env.RESEND_API_KEY;
   const to = (process.env.ORDER_ALERT_EMAIL ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   if (!key || !to.length) return;
