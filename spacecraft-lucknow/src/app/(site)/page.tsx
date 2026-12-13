@@ -44,7 +44,7 @@ export default async function HomePage() {
   // Categories from the database, shaped for the animated sample-board stack.
   const categories: Category[] = catalog.categories.map((c) => {
     const { looks, ...swatch } = c.swatch ?? { ...neutral, looks: [] };
-    return { slug: c.slug, name: c.name, blurb: c.blurb, swatch: swatch as Swatch, variants: looks ?? [] };
+    return { slug: c.slug, name: c.name, blurb: c.blurb, imageUrl: c.imageUrl, swatch: swatch as Swatch, variants: looks ?? [] };
   });
 
   // Each brand with the categories and a few products it has in the shop.

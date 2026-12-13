@@ -33,6 +33,8 @@ export type Category = {
   name: string;
   blurb: string;
   swatch: Swatch;
+  /** Cover photo uploaded in admin; the illustrated swatch is shown when there is none. */
+  imageUrl?: string | null;
   /** Extra illustrated looks shown in turn (SAMPLE textures, not real product lines). */
   variants?: Swatch[];
 };
