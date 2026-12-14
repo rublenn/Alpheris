@@ -10,7 +10,7 @@ export function Categories({ categories }: { categories: Category[] }) {
   return (
     <section id="categories" className="py-20 lg:py-28">
       <div className="shell">
-        <SectionHeader index="01" eyebrow="Featured categories" title="Every surface, *considered.*">
+        <SectionHeader eyebrow="Featured categories" title="Every surface, *considered.*">
           Browse the material families we supply.
         </SectionHeader>
 

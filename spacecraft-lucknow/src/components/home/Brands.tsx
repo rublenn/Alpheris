@@ -26,7 +26,7 @@ export function Brands({ brands }: { brands: BrandTeaser[] }) {
   return (
     <section id="brands" className="border-y border-line bg-white py-20 lg:py-28">
       <div className="shell">
-        <SectionHeader index="02" eyebrow="Featured brands" title="Trusted names, *one roof.*">
+        <SectionHeader eyebrow="Featured brands" title="Trusted names, *one roof.*">
           The brands we stock, with a few of their designs.
         </SectionHeader>
 

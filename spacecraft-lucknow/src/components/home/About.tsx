@@ -1,7 +1,5 @@
 "use client";
 
-import { categories } from "@/lib/catalog";
-import { MaterialSwatch } from "@/components/ui/MaterialSwatch";
 import { Reveal, RevealHeading } from "@/components/ui/Reveal";
 import { Button } from "@/components/ui/Button";
 import { site } from "@/lib/site";
@@ -12,29 +10,26 @@ const facts = [
   ["When", `${site.days} · ${site.hours}`],
 ];
 
-export function About() {
-
-
+export function About({ logoUrl }: { logoUrl?: string | null }) {
   return (
     <section id="about" className="overflow-hidden bg-white/75 py-24 lg:py-40">
       <div className="shell grid gap-16 lg:grid-cols-12 lg:items-center">
-        <div className="relative mx-auto aspect-[5/6] w-full max-w-md lg:col-span-5 lg:max-w-none">
-          <div data-parallax="6" className="absolute left-0 top-0 h-[78%] w-[68%] overflow-hidden bg-beige">
-            <MaterialSwatch swatch={categories[0].swatch} />
+        <div className="relative mx-auto aspect-square w-full max-w-md lg:col-span-5 lg:max-w-none">
+          <div data-parallax="6" className="absolute inset-0 overflow-hidden rounded-[28px] bg-[#1d1e22] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.45)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={logoUrl || "/brand/spacecraft-logo.jpg"}
+              alt="Space Craft Interiors logo"
+              loading="lazy"
+              className="h-full w-full object-contain"
+            />
           </div>
-          <div
-            data-parallax="-10"
-            className="absolute bottom-0 right-0 h-[58%] w-[52%] overflow-hidden border-[10px] border-white bg-beige"
-          >
-            <MaterialSwatch swatch={categories[4].swatch} />
-          </div>
-          <span aria-hidden="true" className="absolute right-[6%] top-[8%] h-24 w-px bg-accent" />
+          <span aria-hidden="true" className="absolute -right-3 top-[8%] h-24 w-px bg-accent" />
         </div>
 
         <div className="lg:col-span-6 lg:col-start-7">
           <Reveal>
             <p className="eyebrow flex items-center gap-4">
-              <span className="text-muted">06</span>
               About Space Craft
             </p>
           </Reveal>

@@ -228,7 +228,6 @@ export function Header({ menu }: { menu: NavMenu }) {
                         onClick={() => setOpen(false)}
                         className="flex flex-1 items-baseline gap-4 py-4 font-display text-[clamp(1.9rem,7vw,3rem)] text-ink"
                       >
-                        <span className="font-sans text-[11px] font-semibold tracking-[0.2em] text-accent-deep">0{i + 1}</span>
                         {link.label}
                       </Link>
                       {dd && (

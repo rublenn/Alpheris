@@ -97,7 +97,7 @@ export default async function HomePage() {
       <Products />
       <WhySpaceCraft photos={whyPhotos} />
       <Work projects={projects} />
-      <About />
+      <About logoUrl={siteImages["about-logo"]} />
       <Location />
       <Enquiry />
     </>

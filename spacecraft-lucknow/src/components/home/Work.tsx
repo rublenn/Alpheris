@@ -16,7 +16,7 @@ export function Work({ projects }: { projects: ShopProject[] }) {
   return (
     <section id="work" className="overflow-hidden py-24 lg:py-36">
       <div className="shell">
-        <SectionHeader index="05" eyebrow="Proof of work" title="Spaces our *materials* shaped.">
+        <SectionHeader eyebrow="Proof of work" title="Spaces our *materials* shaped.">
           {projects.length > 1 ? "Drag to browse projects." : "A recent project."}
         </SectionHeader>
       </div>
@@ -51,8 +51,7 @@ export function Work({ projects }: { projects: ShopProject[] }) {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent" />
                 <div className="absolute inset-x-5 bottom-5 text-[#fff]">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#fff]/80">
-                    {String(i + 1).padStart(2, "0")}
-                    {project.location && ` · ${project.location}`}
+                    {project.location}
                   </p>
                   <h3 className="display plain mt-2 text-[1.9rem] leading-tight !text-[#fff]">{project.title}</h3>
                   {project.description && <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-[#fff]/85">{project.description}</p>}

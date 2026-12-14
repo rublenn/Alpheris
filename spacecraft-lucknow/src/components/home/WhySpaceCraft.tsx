@@ -56,7 +56,7 @@ export function WhySpaceCraft({ photos = [] }: { photos?: (string | null)[] }) {
     <section id="why" className="relative overflow-hidden bg-beige/85 py-24 lg:py-36">
       <div aria-hidden="true" className="blueprint absolute inset-0 opacity-70" />
       <div className="shell relative">
-        <SectionHeader index="04" eyebrow="Why Space Craft" title="The right choice, *made simple.*">
+        <SectionHeader eyebrow="Why Space Craft" title="The right choice, *made simple.*">
           Hover or tap a reason to open it up.
         </SectionHeader>
 
@@ -176,16 +176,7 @@ function Panel({
           style={{ transformStyle: "preserve-3d" }}
           className="relative flex h-full flex-col justify-between gap-10 p-7 lg:p-9"
         >
-          <span
-            style={{ transform: "translateZ(60px)" }}
-            className={`display text-6xl transition-colors duration-700 lg:text-7xl ${
-              expanded ? "text-accent-deep" : "text-accent-deep/45"
-            }`}
-          >
-            0{index + 1}
-          </span>
-
-          <div style={{ transform: "translateZ(35px)" }}>
+          <div style={{ transform: "translateZ(35px)" }} className="mt-auto">
             <h3 className="display text-[1.9rem] leading-tight">
               <button type="button" aria-expanded={expanded} className="text-left">
                 {reason.title}

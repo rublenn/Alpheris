@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { Reveal, RevealHeading } from "./Reveal";
 
-/** Numbered section title (large) + short line under it (smaller) + optional intro, shared by all sections. */
+/** Section title (large) + short line under it (smaller) + optional intro, shared by all sections. */
 export function SectionHeader({
-  index,
   eyebrow,
   title,
   children,
 }: {
-  index: string;
+  /** Kept for old callers; no longer shown. */
+  index?: string;
   eyebrow: string;
   title: string;
   children?: ReactNode;
@@ -18,7 +18,6 @@ export function SectionHeader({
       <div className="lg:col-span-8">
         <Reveal>
           <h2 className="flex items-center gap-3 font-display text-[clamp(2rem,5.6vw,3.6rem)] font-normal leading-[1.02] tracking-[-0.01em] text-ink sm:gap-5">
-            <span className="metal-text italic">{index}</span>
             <span>{eyebrow}</span>
           </h2>
         </Reveal>

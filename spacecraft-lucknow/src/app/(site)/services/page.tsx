@@ -32,8 +32,7 @@ export default async function ServicesPage() {
                 ) : null}
               </div>
               <div className="mt-6 border-t border-line pt-5">
-                <p className="text-[11px] font-semibold tracking-[0.2em] text-muted">{String(i + 1).padStart(2, "0")}</p>
-                <h2 className="display mt-2 text-[clamp(1.9rem,3vw,2.6rem)]">{s.name}</h2>
+                <h2 className="display text-[clamp(1.9rem,3vw,2.6rem)]">{s.name}</h2>
                 <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">{s.summary}</p>
                 <ul className="mt-5 grid gap-2 text-[14px] text-ink/85 sm:grid-cols-2">
                   {s.includes.map((x) => (

@@ -35,8 +35,7 @@ export default async function CategoriesPage() {
                 </div>
                 <div className="mt-5 flex items-start justify-between gap-4 border-t border-line pt-4">
                   <div>
-                    <p className="text-[10px] font-semibold tracking-[0.2em] text-muted">{String(i + 1).padStart(2, "0")}</p>
-                    <h2 className="display mt-1 text-[2rem]">
+                    <h2 className="display text-[2rem]">
                       <Link href={`/categories/${c.slug}`} className="after:absolute after:inset-0 after:content-['']">
                         {c.name}
                       </Link>
