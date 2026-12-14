@@ -502,6 +502,99 @@ export async function applyPriceToAll(_prev: FormState, fd: FormData): Promise<F
   return { ok: `Price applied to ${data.length} option${data.length === 1 ? "" : "s"}${where}.` };
 }
 
+/**
+ * Discount for one product, a whole category or the whole shop. Works on each
+ * option's normal price: the sale price becomes "price minus X%" or
+ * "price minus ₹X". Options without a price are left alone. mode=remove
+ * clears the sale prices instead.
+ */
+export async function applyDiscount(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const scope = text(fd, "scope");
+  const id = text(fd, "id");
+  const mode = text(fd, "mode") === "remove" ? "remove" : "apply";
+  if (!["product", "category", "all"].includes(scope) || (scope !== "all" && !id)) return { error: "Choose what the discount is for." };
+
+  const kind = text(fd, "kind") === "flat" ? "flat" : "percent";
+  let percent = 0;
+  let flatPaise = 0;
+  if (mode === "apply") {
+    if (kind === "percent") {
+      percent = Number(String(fd.get("value") ?? "").trim());
+      if (!Number.isFinite(percent) || percent <= 0 || percent >= 100) return { error: "Enter a discount between 1 and 99 %." };
+    } else {
+      let v: number | null;
+      try {
+        v = rupeesToPaise(fd.get("value"));
+      } catch (e) {
+        return { error: (e as Error).message };
+      }
+      if (v == null || v <= 0) return { error: "Enter the discount amount in ₹." };
+      flatPaise = v;
+    }
+  }
+
+  const db = adminDb();
+  let productIds: string[] | null = null;
+  if (scope === "product") productIds = [id];
+  if (scope === "category") {
+    const { data, error } = await db.from("products").select("id").eq("category_id", id);
+    if (error) return { error: dbError(error.message) };
+    productIds = (data ?? []).map((p) => p.id as string);
+    if (!productIds.length) return { error: "This category has no products yet." };
+  }
+
+  // Read every priced option (in pages, the database returns at most 1000 rows at a time).
+  const rows: { id: string; price_paise: number }[] = [];
+  const chunks = productIds ? Array.from({ length: Math.ceil(productIds.length / 200) }, (_, i) => productIds!.slice(i * 200, i * 200 + 200)) : [null];
+  for (const chunk of chunks) {
+    for (let from = 0; ; from += 1000) {
+      let q = db.from("variants").select("id, price_paise").not("price_paise", "is", null).order("id").range(from, from + 999);
+      if (chunk) q = q.in("product_id", chunk);
+      const { data, error } = await q;
+      if (error) return { error: dbError(error.message) };
+      rows.push(...((data ?? []) as { id: string; price_paise: number }[]));
+      if (!data || data.length < 1000) break;
+    }
+  }
+  if (!rows.length) return { error: "No options with a price found. Set prices first." };
+
+  // Group options that end up with the same sale price, so each group is one update.
+  const groups = new Map<string, string[]>();
+  let skipped = 0;
+  for (const r of rows) {
+    let sale: number | null = null;
+    if (mode === "apply") {
+      sale = kind === "percent" ? Math.round((r.price_paise * (100 - percent)) / 100) : r.price_paise - flatPaise;
+      if (sale <= 0 || sale >= r.price_paise) {
+        skipped++;
+        continue;
+      }
+    }
+    const key = String(sale);
+    groups.set(key, [...(groups.get(key) ?? []), r.id]);
+  }
+  if (!groups.size) return { error: "The discount is bigger than every price, nothing was changed." };
+
+  let changed = 0;
+  for (const [key, ids] of groups) {
+    for (let i = 0; i < ids.length; i += 300) {
+      const part = ids.slice(i, i + 300);
+      const { error } = await db
+        .from("variants")
+        .update({ sale_price_paise: key === "null" ? null : Number(key) })
+        .in("id", part);
+      if (error) return { error: dbError(error.message) };
+      changed += part.length;
+    }
+  }
+  catalogChanged();
+  const s = (n: number) => (n === 1 ? "" : "s");
+  if (mode === "remove") return { ok: `Discount removed from ${changed} option${s(changed)}.` };
+  const label = kind === "percent" ? `${percent}% off` : `₹${(flatPaise / 100).toLocaleString("en-IN")} off`;
+  return { ok: `${label} applied to ${changed} option${s(changed)}.${skipped ? ` ${skipped} skipped (discount bigger than their price).` : ""}` };
+}
+
 export async function deleteVariant(fd: FormData) {
   await requireAdmin();
   const db = adminDb();

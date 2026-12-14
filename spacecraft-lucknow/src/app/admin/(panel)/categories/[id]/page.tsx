@@ -4,6 +4,7 @@ import { adminDb } from "@/lib/supabase";
 import { deleteCategory, removeCategoryImage, saveCategory } from "@/actions/admin";
 import { ActionButton, AdminForm } from "@/components/admin/AdminForm";
 import { ApplyPriceForm } from "@/components/admin/ApplyPriceForm";
+import { DiscountForm } from "@/components/admin/DiscountForm";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { AdminHeader, Check, Field, TextArea, card } from "@/components/admin/ui";
 
@@ -39,6 +40,15 @@ export default async function EditCategory({ params }: PageProps<"/admin/categor
                 Sets one price on every option of all {productCount} product{productCount === 1 ? "" : "s"} in this category. Use it only when they really all cost the same.
               </p>
               <ApplyPriceForm scope="category" id={c.id} name={c.name} />
+            </section>
+          )}
+          {(productCount ?? 0) > 0 && (
+            <section className={card}>
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Discount on the whole category</h2>
+              <p className="mb-4 mt-2 text-[13px] text-muted">
+                Gives a % or ₹ discount on every priced option of all {productCount} product{productCount === 1 ? "" : "s"} in this category.
+              </p>
+              <DiscountForm scope="category" id={c.id} name={c.name} />
             </section>
           )}
           <section className={card}>

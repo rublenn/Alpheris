@@ -5,6 +5,7 @@ import { adminDb } from "@/lib/supabase";
 import { deleteImage, deleteProduct, deleteVariant, makeCoverImage } from "@/actions/admin";
 import { ActionButton } from "@/components/admin/AdminForm";
 import { ApplyPriceForm } from "@/components/admin/ApplyPriceForm";
+import { DiscountForm } from "@/components/admin/DiscountForm";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { ProductForm, type ProductRow } from "@/components/admin/ProductForm";
 import { VariantForm, type VariantRow } from "@/components/admin/VariantForm";
@@ -73,6 +74,15 @@ export default async function EditProduct({ params, searchParams }: PageProps<"/
             <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-deep">Same price for all {variants!.length} options</h3>
             <p className="mb-4 mt-2 text-[13px] text-muted">Sets one price on every option below in one go. You can still change any single option afterwards.</p>
             <ApplyPriceForm scope="product" id={product.id} name={product.name} />
+          </div>
+        )}
+        {(variants?.length ?? 0) > 0 && (
+          <div className={`${card} mt-6`}>
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-deep">Discount on this product</h3>
+            <p className="mb-4 mt-2 text-[13px] text-muted">
+              Gives a % or ₹ discount on all {variants!.length} option{variants!.length === 1 ? "" : "s"} below. The website shows the old price crossed out next to the new one.
+            </p>
+            <DiscountForm scope="product" id={product.id} name={product.name} />
           </div>
         )}
         <div className="mt-6 space-y-5">

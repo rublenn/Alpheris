@@ -11,6 +11,7 @@ const links = [
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/brands", label: "Brands" },
   { href: "/admin/star-products", label: "Star products" },
+  { href: "/admin/discounts", label: "Discounts" },
   { href: "/admin/services", label: "Services" },
   { href: "/admin/projects", label: "Projects (proof of work)" },
   { href: "/admin/catalogues", label: "Catalogues" },
