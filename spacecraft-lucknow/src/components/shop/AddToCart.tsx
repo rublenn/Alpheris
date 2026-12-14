@@ -9,6 +9,7 @@ import { useCart } from "./CartProvider";
 import { AddedToCart, type AddedInfo } from "./AddedToCart";
 import { useSelectedVariant } from "./VariantContext";
 import { AvailabilityBadge, Price } from "./bits";
+import { formatINR } from "@/lib/money";
 
 /** Pick a variant + quantity and add it to the cart. Unpriced variants show "Enquire". */
 export function AddToCart({
@@ -50,6 +51,20 @@ export function AddToCart({
     window.dispatchEvent(new Event("plymall:cart-added"));
   }
 
+  // Plywood-style products: pick a thickness first, then a size of that thickness.
+  const thicknesses = withPhotos || !variants.every((v) => v.thickness) ? [] : uniqueThicknesses(variants);
+  const twoStep = thicknesses.length > 0 && variants.length > 1;
+  const sizes = twoStep ? variants.filter((v) => v.thickness === variant.thickness) : [];
+  const choose = (id: string) => {
+    setVariantId(id);
+    setQuantity(1);
+    setAdded(false);
+  };
+  const pickThickness = (t: string) => {
+    const same = variants.filter((v) => v.thickness === t);
+    choose((same.find((v) => v.dimensions && v.dimensions === variant.dimensions) ?? same[0]).id);
+  };
+
   const details = [variant.colour && `Colour: ${variant.colour}`, variant.finish && `Finish: ${variant.finish}`, variant.dimensions && `Size: ${variant.dimensions}`, variant.thickness && `Thickness: ${variant.thickness}`]
     .filter(Boolean)
     .join(" · ");
@@ -66,7 +81,38 @@ export function AddToCart({
         <span className="text-[12px] text-muted">SKU {variant.sku}</span>
       </div>
 
-      {variants.length > 1 && (
+      {twoStep && (
+        <>
+          {thicknesses.length > 1 && (
+            <fieldset className="mt-8">
+              <legend className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Choose thickness</legend>
+              <div className="flex flex-wrap gap-2">
+                {thicknesses.map((t) => (
+                  <OptionChip key={t} name="thickness" checked={t === variant.thickness} onChange={() => pickThickness(t)}>
+                    {t}
+                  </OptionChip>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          <fieldset className="mt-6">
+            <legend className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
+              Choose size{thicknesses.length > 1 ? ` (${variant.thickness})` : ""}
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {sizes.map((v) => (
+                <OptionChip key={v.id} name="size" checked={v.id === variant.id} onChange={() => choose(v.id)}>
+                  {v.dimensions || v.label}
+                  <span className="mt-0.5 block text-[11px] text-muted">
+                    {unitPriceOf(v) != null ? formatINR(unitPriceOf(v)!) : "On request"}
+                  </span>
+                </OptionChip>
+              ))}
+            </div>
+          </fieldset>
+        </>
+      )}
+      {!twoStep && variants.length > 1 && (
         <fieldset className="mt-8">
           <legend className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">{withPhotos ? `Choose a design (${variants.length})` : "Choose an option"}</legend>
           <div className={withPhotos ? "grid max-h-[420px] grid-cols-4 gap-2 overflow-y-auto pr-1 sm:grid-cols-6" : "flex flex-wrap gap-2"}>
@@ -152,5 +198,28 @@ export function AddToCart({
         Ask on WhatsApp <Arrow />
       </a>
     </div>
+  );
+}
+
+function uniqueThicknesses(variants: ShopVariant[]) {
+  const list = [...new Set(variants.map((v) => v.thickness!))];
+  const num = (t: string) => parseFloat(t.replace(",", "."));
+  return list.every((t) => !Number.isNaN(num(t))) ? list.sort((a, b) => num(a) - num(b)) : list;
+}
+
+function unitPriceOf(v: ShopVariant) {
+  return v.salePricePaise ?? v.pricePaise;
+}
+
+function OptionChip({ name, checked, onChange, children }: { name: string; checked: boolean; onChange: () => void; children: React.ReactNode }) {
+  return (
+    <label
+      className={`cursor-pointer border px-4 py-2.5 text-[13px] transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent-deep ${
+        checked ? "border-accent bg-white text-ink" : "border-line text-muted hover:border-ink/40 hover:text-ink"
+      }`}
+    >
+      <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />
+      {children}
+    </label>
   );
 }

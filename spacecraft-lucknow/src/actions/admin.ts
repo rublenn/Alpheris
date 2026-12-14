@@ -500,6 +500,86 @@ export async function saveVariant(_prev: FormState, fd: FormData): Promise<FormS
   return { ok: id ? `Saved “${label}”.` : `Added “${label}”.` };
 }
 
+type SizeRow = { id?: string; thickness: string; size: string; price: string; sale: string; label?: string };
+
+/**
+ * Thickness × size price table for one product (plywood, boards, doors).
+ * Rows with an id are updated, new rows are added, and options of this product
+ * that are no longer in the table are deleted.
+ */
+export async function saveSizePriceTable(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const productId = text(fd, "product_id");
+  let rows: SizeRow[];
+  try {
+    rows = JSON.parse(String(fd.get("rows") ?? "[]"));
+    if (!Array.isArray(rows)) throw new Error();
+  } catch {
+    return { error: "Could not read the table. Reload the page and try again." };
+  }
+  if (!productId) return { error: "No product selected." };
+  rows = rows
+    .map((r) => ({ ...r, thickness: String(r.thickness ?? "").trim().slice(0, 40), size: String(r.size ?? "").trim().slice(0, 80) }))
+    .filter((r) => r.thickness || r.size || String(r.price ?? "").trim());
+  if (!rows.length) return { error: "Add at least one size with a thickness." };
+
+  const seen = new Set<string>();
+  const prepared = [];
+  for (const [i, r] of rows.entries()) {
+    if (!r.size && !r.thickness) return { error: `Row ${i + 1}: add a thickness or a size.` };
+    const key = `${r.thickness.toLowerCase()}|${r.size.toLowerCase()}`;
+    if (seen.has(key)) return { error: `“${[r.thickness, r.size].filter(Boolean).join(" · ")}” is in the table twice.` };
+    seen.add(key);
+    let price: number | null, sale: number | null;
+    try {
+      price = rupeesToPaise(r.price);
+      sale = rupeesToPaise(r.sale);
+    } catch (e) {
+      return { error: `${[r.thickness, r.size].filter(Boolean).join(" · ")}: ${(e as Error).message}` };
+    }
+    if (sale != null && price == null) return { error: `${r.thickness} ${r.size}: add a price before a sale price.` };
+    if (sale != null && price != null && sale >= price) return { error: `${r.thickness} ${r.size}: sale price must be lower than the price.` };
+    prepared.push({
+      id: r.id || null,
+      row: {
+        product_id: productId,
+        label: [r.thickness, r.size].filter(Boolean).join(" · "),
+        thickness: r.thickness || null,
+        dimensions: r.size || null,
+        price_paise: price,
+        sale_price_paise: sale,
+        sort_order: i,
+        is_active: true,
+      },
+    });
+  }
+
+  const db = adminDb();
+  const { data: existing, error: readErr } = await db.from("variants").select("id").eq("product_id", productId);
+  if (readErr) return { error: dbError(readErr.message) };
+  const keep = new Set(prepared.map((p) => p.id).filter(Boolean));
+  const drop = (existing ?? []).map((v) => v.id).filter((id) => !keep.has(id));
+
+  for (const p of prepared.filter((p) => p.id)) {
+    const { error } = await db.from("variants").update(p.row).eq("id", p.id!).eq("product_id", productId);
+    if (error) return { error: dbError(error.message) };
+  }
+  const inserts = prepared
+    .filter((p) => !p.id)
+    .map((p) => ({ ...p.row, sku: `SC-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}` }));
+  if (inserts.length) {
+    const { error } = await db.from("variants").insert(inserts);
+    if (error) return { error: dbError(error.message) };
+  }
+  if (drop.length) {
+    const { error } = await db.from("variants").delete().in("id", drop);
+    if (error) return { error: dbError(error.message) };
+  }
+  catalogChanged();
+  const t = new Set(prepared.map((p) => p.row.thickness ?? "")).size;
+  return { ok: `Saved ${prepared.length} size${prepared.length === 1 ? "" : "s"} in ${t} thickness${t === 1 ? "" : "es"}.` };
+}
+
 /**
  * One price for every option at once: all options of one product, or of every
  * product in one category. An empty sale price removes any sale price.

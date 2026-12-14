@@ -9,6 +9,8 @@ import { DiscountForm } from "@/components/admin/DiscountForm";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { ProductForm, type ProductRow } from "@/components/admin/ProductForm";
 import { VariantForm, type VariantRow } from "@/components/admin/VariantForm";
+import { SizePriceTable } from "@/components/admin/SizePriceTable";
+import { paiseToRupeesInput } from "@/lib/money";
 import { AdminHeader, Pill, card } from "@/components/admin/ui";
 
 export default async function EditProduct({ params, searchParams }: PageProps<"/admin/products/[id]">) {
@@ -24,6 +26,11 @@ export default async function EditProduct({ params, searchParams }: PageProps<"/
     db.from("variants").select("*").eq("product_id", id).order("sort_order").order("created_at"),
   ]);
   if (!product) notFound();
+
+  const vs = (variants ?? []) as VariantRow[];
+  // Designs with their own photo, colour or finish keep the one-by-one option editor only.
+  const tableOk = vs.every((v) => !v.image_url && !v.colour && !v.finish);
+  const hasThickness = vs.some((v) => v.thickness);
 
   return (
     <>
@@ -69,6 +76,25 @@ export default async function EditProduct({ params, searchParams }: PageProps<"/
           Each option is one thing a customer can buy (a size, colour, finish or design), with its own price and photo.
           Every priced option can always be ordered, stock is not tracked.
         </p>
+        {tableOk && (
+          <details className={`${card} mt-6 border-accent/50`} open={hasThickness}>
+            <summary className="cursor-pointer text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-deep">Thickness, size & price table</summary>
+            <p className="mb-4 mt-2 text-[13px] text-muted">
+              For plywood, boards and doors: add each thickness, then its sizes and rates. On the website the customer picks a thickness first, then a size, and sees that rate.
+            </p>
+            <SizePriceTable
+              key={vs.map((v) => `${v.id}:${v.thickness}:${v.dimensions}:${v.price_paise}:${v.sale_price_paise}`).join("|")}
+              productId={product.id}
+              initial={vs.map((v) => ({
+                id: v.id,
+                thickness: v.thickness ?? "",
+                size: v.thickness ? (v.dimensions ?? "") : v.label,
+                price: paiseToRupeesInput(v.price_paise),
+                sale: paiseToRupeesInput(v.sale_price_paise),
+              }))}
+            />
+          </details>
+        )}
         {(variants?.length ?? 0) > 1 && (
           <div className={`${card} mt-6 border-accent/50`}>
             <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-deep">Same price for all {variants!.length} options</h3>
