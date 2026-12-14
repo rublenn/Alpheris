@@ -107,8 +107,10 @@ export function Header({ menu }: { menu: NavMenu }) {
                     <span className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-accent transition-transform duration-500 ease-luxe group-hover:origin-left group-hover:scale-x-100" />
                   </Link>
                   {dd && (
-                    <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-focus-within/nav:visible group-focus-within/nav:opacity-100 group-hover/nav:visible group-hover/nav:opacity-100">
-                      <div className="panel min-w-[240px] bg-white py-2 shadow-[0_24px_50px_-24px_rgba(7,7,8,0.45)]">
+                    // Opens on hover (or keyboard focus) and closes as soon as the pointer leaves.
+                    // It drops in softly: fades in while sliding down a little.
+                    <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3 opacity-0 transition-[opacity,visibility] delay-75 duration-300 ease-out group-hover/nav:visible group-hover/nav:opacity-100 group-hover/nav:delay-0 group-has-[:focus-visible]/nav:visible group-has-[:focus-visible]/nav:opacity-100">
+                      <div className="panel min-w-[240px] origin-top -translate-y-2 scale-y-[0.97] bg-white py-2 shadow-[0_24px_50px_-24px_rgba(7,7,8,0.45)] transition-transform duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/nav:translate-y-0 group-hover/nav:scale-y-100 group-has-[:focus-visible]/nav:translate-y-0 group-has-[:focus-visible]/nav:scale-y-100">
                         {dd.entries.length ? (
                           <ul className="max-h-[60vh] overflow-y-auto">
                             {dd.entries.map((e) => (
