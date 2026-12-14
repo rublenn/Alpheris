@@ -48,7 +48,8 @@ const reasons = [
   },
 ];
 
-export function WhySpaceCraft() {
+/** photos: one background photo per block (from admin "Homepage photos", else a category photo). */
+export function WhySpaceCraft({ photos = [] }: { photos?: (string | null)[] }) {
   const [open, setOpen] = useState(0);
 
   return (
@@ -62,7 +63,7 @@ export function WhySpaceCraft() {
         <Reveal delay={0.1}>
           <ol className="mt-16 flex flex-col gap-3 lg:h-[480px] lg:flex-row">
             {reasons.map((reason, i) => (
-              <Panel key={reason.title} index={i} reason={reason} open={open === i} onOpen={() => setOpen(i)} />
+              <Panel key={reason.title} index={i} reason={reason} photo={photos[i] ?? null} open={open === i} onOpen={() => setOpen(i)} />
             ))}
           </ol>
         </Reveal>
@@ -79,11 +80,13 @@ export function WhySpaceCraft() {
 function Panel({
   index,
   reason,
+  photo,
   open,
   onOpen,
 }: {
   index: number;
   reason: (typeof reasons)[number];
+  photo: string | null;
   open: boolean;
   onOpen: () => void;
 }) {
@@ -139,6 +142,28 @@ function Panel({
             : "border-ink/10 bg-beige"
         }`}
       >
+        {/* Reference photo, washed out so the text stays readable */}
+        {photo && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photo}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              className={`absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-luxe ${expanded ? "scale-105" : "scale-100"}`}
+            />
+            <span
+              aria-hidden="true"
+              className={`absolute inset-0 transition-opacity duration-700 bg-gradient-to-b from-white/80 via-white/35 to-white/95 ${expanded ? "opacity-0" : "opacity-100"}`}
+            />
+            <span
+              aria-hidden="true"
+              className={`absolute inset-0 transition-opacity duration-700 bg-gradient-to-b from-white/60 via-white/55 to-white/95 ${expanded ? "opacity-100" : "opacity-0"}`}
+            />
+          </>
+        )}
         {/* Light that follows the cursor across the panel */}
         <motion.span aria-hidden="true" style={{ background: light }} className="absolute inset-0" />
         <span

@@ -13,7 +13,7 @@ export function ImageUploader({
   multiple = true,
   label = "Upload photos",
 }: {
-  target: { kind: "product" | "category" | "variant" | "brand" | "project"; id: string };
+  target: { kind: "product" | "category" | "variant" | "brand" | "project" | "service" | "catalogue" | "site"; id: string };
   multiple?: boolean;
   label?: string;
 }) {

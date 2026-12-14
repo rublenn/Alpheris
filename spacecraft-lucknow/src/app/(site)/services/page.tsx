@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { services } from "@/lib/services";
+import { getServices } from "@/lib/shop";
 import { site, whatsappLink } from "@/lib/site";
 import { PageIntro } from "@/components/shop/bits";
 import { MaterialSwatch } from "@/components/ui/MaterialSwatch";
@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   description: "Modular kitchens, wall to wall interiors, modular furniture, complete home interiors, retail and salon interiors in Lucknow by Space Craft.",
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const services = await getServices();
   return (
     <>
       <PageIntro crumbs={[{ label: "Services" }]} eyebrow="Services" title={<>Interiors, <em>start to finish.</em></>}>
@@ -22,8 +23,13 @@ export default function ServicesPage() {
         <ul className="grid gap-x-8 gap-y-16 md:grid-cols-2">
           {services.map((s, i) => (
             <li key={s.slug} id={s.slug} className="scroll-mt-28">
-              <div className="aspect-[16/9] overflow-hidden bg-beige">
-                <MaterialSwatch swatch={s.swatch} />
+              <div className="relative aspect-[16/9] overflow-hidden bg-beige">
+                {s.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={s.imageUrl} alt={s.name} loading={i < 2 ? "eager" : "lazy"} className="absolute inset-0 h-full w-full object-cover" />
+                ) : s.swatch ? (
+                  <MaterialSwatch swatch={s.swatch} />
+                ) : null}
               </div>
               <div className="mt-6 border-t border-line pt-5">
                 <p className="text-[11px] font-semibold tracking-[0.2em] text-muted">{String(i + 1).padStart(2, "0")}</p>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCatalog } from "@/lib/shop";
 import { EmptyState, PageIntro } from "@/components/shop/bits";
+import { BrandMark } from "@/components/shop/BrandMark";
 import { Arrow } from "@/components/ui/Button";
 
 export const metadata: Metadata = { title: "Brands" };
@@ -25,6 +26,7 @@ export default async function BrandsPage() {
               return (
                 <li key={b.id} className="group relative border-b border-line">
                   <div className="flex flex-wrap items-center gap-x-8 gap-y-2 py-7">
+                    <BrandMark name={b.name} logoUrl={b.logoUrl} />
                     <h2 className="display flex-1 text-[clamp(1.8rem,3vw,2.8rem)] transition-transform duration-500 ease-luxe group-hover:translate-x-2">
                       <Link href={`/brands/${b.slug}`} className="after:absolute after:inset-0 after:content-['']">
                         {b.name}

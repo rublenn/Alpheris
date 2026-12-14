@@ -39,11 +39,11 @@ export async function getCatalog(): Promise<Catalog> {
     db
       .from("products")
       .select(
-        `id, slug, name, description, material, specifications, swatch, is_featured, is_sample, created_at, price_unit,
+        `id, slug, name, description, material, specifications, swatch, is_featured, star_order, is_sample, created_at, price_unit,
          category:categories!inner(slug, name, swatch, is_active),
          brand:brands(slug, name, is_active),
          images:product_images(url, alt, sort_order),
-         variants(id, sku, label, colour, finish, dimensions, price_paise, sale_price_paise, stock, sort_order, image_url, thumb_url)`,
+         variants(id, sku, label, colour, finish, dimensions, thickness, price_paise, sale_price_paise, stock, sort_order, image_url, thumb_url)`,
       )
       .order("created_at", { ascending: false }),
   ]);
@@ -82,6 +82,7 @@ export async function getCatalog(): Promise<Catalog> {
           specifications: (p.specifications ?? {}) as Record<string, string>,
           swatch: p.swatch,
           isFeatured: p.is_featured,
+          starOrder: p.star_order,
           isSample: p.is_sample,
           createdAt: p.created_at,
           priceUnit: p.price_unit,
@@ -99,6 +100,7 @@ export async function getCatalog(): Promise<Catalog> {
               colour: v.colour,
               finish: v.finish,
               dimensions: v.dimensions,
+              thickness: v.thickness,
               pricePaise: v.price_paise,
               salePricePaise: v.sale_price_paise,
               stock: v.stock,
@@ -118,8 +120,11 @@ export async function getProduct(slug: string) {
 
 export async function getFeaturedProducts(limit = 8) {
   const { products } = await getCatalog();
-  const featured = products.filter((p) => p.isFeatured);
-  return (featured.length ? featured : products).slice(0, limit);
+  // Only products marked as star products, in the order set in admin (no fallback).
+  return products
+    .filter((p) => p.isFeatured)
+    .sort((a, b) => a.starOrder - b.starOrder)
+    .slice(0, limit);
 }
 
 // ───────────── search & filters ─────────────
@@ -211,4 +216,98 @@ export async function getProjects(): Promise<ShopProject[]> {
   return (data ?? [])
     .filter((p) => p.image_url)
     .map((p) => ({ id: p.id, title: p.title, location: p.location, description: p.description, imageUrl: p.image_url! }));
+}
+
+/** An interior service, edited in admin (Services). */
+export type ShopService = {
+  id: string;
+  slug: string;
+  name: string;
+  summary: string;
+  includes: string[];
+  imageUrl: string | null;
+  swatch: ShopCategory["swatch"];
+};
+
+export async function getServices(): Promise<ShopService[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+
+  if (!isDbConfigured()) return [];
+  const { data, error } = await publicDb()
+    .from("services")
+    .select("id, slug, name, summary, includes, image_url, swatch")
+    .order("sort_order")
+    .order("name");
+  if (error) {
+    console.error(`Could not load services: ${error.message}`);
+    return [];
+  }
+  return (data ?? []).map((s) => ({
+    id: s.id,
+    slug: s.slug,
+    name: s.name,
+    summary: s.summary,
+    includes: s.includes ?? [],
+    imageUrl: s.image_url,
+    swatch: s.swatch,
+  }));
+}
+
+/** A downloadable catalogue (PDF), edited in admin (Catalogues). */
+export type ShopCatalogue = { id: string; title: string; description: string; fileUrl: string; fileSize: number | null; coverUrl: string | null };
+
+export async function getCatalogues(): Promise<ShopCatalogue[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+
+  if (!isDbConfigured()) return [];
+  const { data, error } = await publicDb()
+    .from("catalogues")
+    .select("id, title, description, file_url, file_size, cover_url")
+    .order("sort_order")
+    .order("created_at", { ascending: false });
+  if (error) {
+    console.error(`Could not load catalogues: ${error.message}`);
+    return [];
+  }
+  return (data ?? [])
+    .filter((c) => c.file_url)
+    .map((c) => ({ id: c.id, title: c.title, description: c.description, fileUrl: c.file_url!, fileSize: c.file_size, coverUrl: c.cover_url }));
+}
+
+/** What the header dropdowns list. */
+export type NavMenu = {
+  categories: { slug: string; name: string }[];
+  services: { slug: string; name: string }[];
+  brands: { slug: string; name: string }[];
+  catalogues: { id: string; title: string; fileUrl: string }[];
+};
+
+export async function getNavMenu(): Promise<NavMenu> {
+  const [catalog, services, catalogues] = await Promise.all([getCatalog(), getServices(), getCatalogues()]);
+  const withProducts = new Set(catalog.products.map((p) => p.brand?.slug).filter(Boolean));
+  return {
+    categories: catalog.categories.map((c) => ({ slug: c.slug, name: c.name })),
+    services: services.map((s) => ({ slug: s.slug, name: s.name })),
+    brands: catalog.brands.filter((b) => withProducts.has(b.slug)).map((b) => ({ slug: b.slug, name: b.name })),
+    catalogues: catalogues.map((c) => ({ id: c.id, title: c.title, fileUrl: c.fileUrl })),
+  };
+}
+
+/** Photos uploaded in admin for fixed spots on the site, by key (e.g. "why-1"). */
+export async function getSiteImages(): Promise<Record<string, string>> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+
+  if (!isDbConfigured()) return {};
+  const { data, error } = await publicDb().from("site_images").select("key, image_url");
+  if (error) {
+    console.error(`Could not load site images: ${error.message}`);
+    return {};
+  }
+  return Object.fromEntries((data ?? []).map((r) => [r.key, r.image_url]));
 }

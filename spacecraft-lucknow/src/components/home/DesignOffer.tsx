@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { createFloorPlanUpload, submitDesignRequest } from "@/actions/design";
@@ -35,6 +36,11 @@ const field =
   "mt-1.5 h-12 w-full border border-line bg-white px-3.5 text-[16px] text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-ink";
 const label = "text-[11px] font-semibold uppercase tracking-[0.18em] text-muted";
 
+/** Mounted once in the site layout: auto-opens on the homepage only. */
+export function SiteDesignOffer() {
+  return <DesignOffer autoOpen={usePathname() === "/"} />;
+}
+
 export function DesignOffer({ autoOpen = false }: { autoOpen?: boolean }) {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("offer");
@@ -52,6 +58,18 @@ export function DesignOffer({ autoOpen = false }: { autoOpen?: boolean }) {
     };
     window.addEventListener(OPEN_EVENT, onOpen);
 
+    // Any link to "#estimate" (header "Get estimate", footer…) opens the form in place.
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element | null)?.closest?.("a[href]");
+      if (link?.getAttribute("href")?.endsWith("#estimate")) {
+        e.preventDefault();
+        onOpen();
+      }
+    };
+    document.addEventListener("click", onClick, true);
+    if (window.location.hash === "#estimate") onOpen();
+
     let timer: number | undefined;
     if (autoOpen) {
       let seen = 0;
@@ -64,6 +82,7 @@ export function DesignOffer({ autoOpen = false }: { autoOpen?: boolean }) {
     }
     return () => {
       window.removeEventListener(OPEN_EVENT, onOpen);
+      document.removeEventListener("click", onClick, true);
       if (timer) window.clearTimeout(timer);
     };
   }, [autoOpen]);

@@ -50,7 +50,7 @@ export function AddToCart({
     window.dispatchEvent(new Event("plymall:cart-added"));
   }
 
-  const details = [variant.colour && `Colour: ${variant.colour}`, variant.finish && `Finish: ${variant.finish}`, variant.dimensions && `Size: ${variant.dimensions}`]
+  const details = [variant.colour && `Colour: ${variant.colour}`, variant.finish && `Finish: ${variant.finish}`, variant.dimensions && `Size: ${variant.dimensions}`, variant.thickness && `Thickness: ${variant.thickness}`]
     .filter(Boolean)
     .join(" · ");
 

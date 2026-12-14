@@ -1,5 +1,4 @@
 import { Hero } from "@/components/home/Hero";
-import { DesignOffer } from "@/components/home/DesignOffer";
 import { Categories } from "@/components/home/Categories";
 import { Brands } from "@/components/home/Brands";
 import { Products } from "@/components/home/Products";
@@ -9,7 +8,7 @@ import { About } from "@/components/home/About";
 import { Location } from "@/components/home/Location";
 import { Enquiry } from "@/components/home/Enquiry";
 import { site } from "@/lib/site";
-import { getCatalog, getProjects } from "@/lib/shop";
+import { getCatalog, getProjects, getSiteImages } from "@/lib/shop";
 import { coverImage } from "@/lib/shop-types";
 import type { Category, Swatch } from "@/lib/catalog";
 import type { BrandTeaser } from "@/components/home/Brands";
@@ -39,7 +38,13 @@ const jsonLd = {
 };
 
 export default async function HomePage() {
-  const [catalog, projects] = await Promise.all([getCatalog(), getProjects()]);
+  const [catalog, projects, siteImages] = await Promise.all([getCatalog(), getProjects(), getSiteImages()]);
+
+  // "Why Space Craft" block photos: uploaded in admin, else one of our own category photos.
+  const whyFallback = ["wall-panels", "laminates", "charcoal-panels", "louvers"];
+  const whyPhotos = whyFallback.map(
+    (slug, i) => siteImages[`why-${i + 1}`] ?? catalog.categories.find((c) => c.slug === slug)?.imageUrl ?? null,
+  );
 
   // Categories from the database, shaped for the animated sample-board stack.
   const categories: Category[] = catalog.categories.map((c) => {
@@ -87,11 +92,10 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <Hero />
-      <DesignOffer autoOpen />
       <Categories categories={categories} />
       <Brands brands={brands} />
       <Products />
-      <WhySpaceCraft />
+      <WhySpaceCraft photos={whyPhotos} />
       <Work projects={projects} />
       <About />
       <Location />

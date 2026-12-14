@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { filterProducts, getCatalog, readFilters } from "@/lib/shop";
 import { PageIntro } from "@/components/shop/bits";
+import { BrandMark } from "@/components/shop/BrandMark";
 import { FilterBar } from "@/components/shop/FilterBar";
 import { GridSkeleton, ProductGrid } from "@/components/shop/ProductGrid";
 
@@ -40,7 +41,14 @@ async function BrandPageContent({ params, searchParams }: PageProps<"/brands/[sl
 
   return (
     <>
-      <PageIntro crumbs={[{ label: "Brands", href: "/brands" }, { label: brand.name }]} eyebrow="Brand" title={brand.name}>
+      <PageIntro crumbs={[{ label: "Brands", href: "/brands" }, { label: brand.name }]} eyebrow="Brand"
+        title={
+          <span className="flex items-center gap-5">
+            <BrandMark name={brand.name} logoUrl={brand.logoUrl} size="lg" />
+            <span className="min-w-0">{brand.name}</span>
+          </span>
+        }
+      >
         {brand.description || null}
         {brand.isSample && (
           <span className="mt-3 block text-[13px] text-accent-deep">Placeholder brand, real brand details will replace it.</span>

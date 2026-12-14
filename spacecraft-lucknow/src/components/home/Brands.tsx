@@ -3,6 +3,7 @@ import type { Swatch } from "@/lib/catalog";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { MaterialSwatch } from "@/components/ui/MaterialSwatch";
 import { Arrow } from "@/components/ui/Button";
+import { BrandMark } from "@/components/shop/BrandMark";
 
 /** What the homepage needs to know about each brand (built on the server from the database). */
 export type BrandTeaser = {
@@ -78,24 +79,3 @@ export function Brands({ brands }: { brands: BrandTeaser[] }) {
   );
 }
 
-/** The brand's logo in a small white tile; its initials until a logo is uploaded in admin. */
-function BrandMark({ name, logoUrl }: { name: string; logoUrl: string | null }) {
-  const initials = name
-    .replace(/\(.*?\)/g, "")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-  return (
-    <span className="flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-white shadow-[0_1px_2px_rgba(7,7,8,0.06)]">
-      {logoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={logoUrl} alt={`${name} logo`} loading="lazy" className="h-full w-full object-contain p-1.5" />
-      ) : (
-        <span aria-hidden="true" className="metal-text font-display text-[1.05rem] italic">{initials}</span>
-      )}
-    </span>
-  );
-}

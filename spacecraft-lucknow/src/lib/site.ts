@@ -56,11 +56,17 @@ export function whatsappLink(message: string) {
 }
 
 export const navLinks = [
-  { label: "Shop", href: "/search" },
-  { label: "Products", href: "/categories" },
-  { label: "Services", href: "/services" },
-  { label: "Brands", href: "/brands" },
-  { label: "Why Space Craft", href: "/#why" },
+  { label: "Buy now", href: "/search" },
+  { label: "Products", href: "/categories", menu: "categories" },
+  { label: "Services", href: "/services", menu: "services" },
+  { label: "Brands", href: "/brands", menu: "brands" },
+  { label: "Catalogue", href: "/catalogue", menu: "catalogues" },
   { label: "Track order", href: "/track" },
-  { label: "Enquire now", href: "/#contact" },
+  { label: "Get estimate", href: "/#estimate", action: "estimate" },
 ] as const;
+
+/** Link that makes Supabase Storage send a catalogue PDF as a download with a readable file name. */
+export function catalogueDownloadHref(fileUrl: string, title: string) {
+  const name = `${title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "-") || "catalogue"}.pdf`;
+  return `${fileUrl}?download=${encodeURIComponent(name)}`;
+}

@@ -194,6 +194,162 @@ export async function deleteProject(fd: FormData) {
   redirect("/admin/projects");
 }
 
+/** Go back to the default photo for a fixed spot (e.g. a "Why Space Craft" block). */
+export async function resetSiteImage(fd: FormData) {
+  await requireAdmin();
+  const db = adminDb();
+  const { data } = await db.from("site_images").delete().eq("key", text(fd, "key")).select("image_path").maybeSingle();
+  if (data?.image_path) await db.storage.from(PRODUCT_IMAGE_BUCKET).remove([data.image_path]);
+  catalogChanged();
+}
+
+// ───────────── star products ─────────────
+
+/** Add or remove a product from the homepage star products. */
+export async function setStarProduct(fd: FormData) {
+  await requireAdmin();
+  const id = text(fd, "id");
+  const on = text(fd, "on") === "1";
+  const db = adminDb();
+  let star_order = 0;
+  if (on) {
+    const { data } = await db.from("products").select("star_order").eq("is_featured", true).order("star_order", { ascending: false }).limit(1);
+    star_order = (data?.[0]?.star_order ?? 0) + 1;
+  }
+  await db.from("products").update({ is_featured: on, star_order }).eq("id", id);
+  catalogChanged();
+}
+
+/** Move a star product one place up or down. */
+export async function moveStarProduct(fd: FormData) {
+  await requireAdmin();
+  const id = text(fd, "id");
+  const dir = text(fd, "dir") === "up" ? -1 : 1;
+  const db = adminDb();
+  const { data } = await db.from("products").select("id").eq("is_featured", true).order("star_order").order("name");
+  const ids = (data ?? []).map((r) => r.id);
+  const i = ids.indexOf(id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  await Promise.all(ids.map((pid, n) => db.from("products").update({ star_order: n + 1 }).eq("id", pid)));
+  catalogChanged();
+}
+
+// ───────────── services ─────────────
+
+export async function saveService(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = text(fd, "id");
+  const name = text(fd, "name").slice(0, 80);
+  if (!name) return { error: "Name is required." };
+  const row = {
+    name,
+    slug: (await slugify(text(fd, "slug") || name)) || "service",
+    summary: text(fd, "summary").slice(0, 400),
+    includes: text(fd, "includes")
+      .split("\n")
+      .map((l) => l.replace(/^[-•*\s]+/, "").trim())
+      .filter(Boolean)
+      .slice(0, 12),
+    sort_order: int(fd, "sort_order"),
+    is_active: flag(fd, "is_active"),
+  };
+  const db = adminDb();
+  if (id) {
+    const { error } = await db.from("services").update(row).eq("id", id);
+    if (error) return { error: dbError(error.message) };
+    catalogChanged();
+    return { ok: "Service saved." };
+  }
+  const { data, error } = await db.from("services").insert(row).select("id").single();
+  if (error || !data) return { error: dbError(error?.message ?? "Could not add the service.") };
+  catalogChanged();
+  redirect(`/admin/services/${data.id}`);
+}
+
+export async function deleteService(fd: FormData) {
+  await requireAdmin();
+  const db = adminDb();
+  const { data } = await db.from("services").delete().eq("id", text(fd, "id")).select("image_path").maybeSingle();
+  if (data?.image_path) await db.storage.from(PRODUCT_IMAGE_BUCKET).remove([data.image_path]);
+  catalogChanged();
+  redirect("/admin/services");
+}
+
+export async function removeServiceImage(fd: FormData) {
+  await requireAdmin();
+  const db = adminDb();
+  const id = text(fd, "id");
+  const { data } = await db.from("services").select("image_path").eq("id", id).single();
+  await db.from("services").update({ image_url: null, image_path: null }).eq("id", id);
+  if (data?.image_path) await db.storage.from(PRODUCT_IMAGE_BUCKET).remove([data.image_path]);
+  catalogChanged();
+}
+
+// ───────────── catalogues (PDF downloads) ─────────────
+
+const CATALOGUE_BUCKET = "catalogues";
+
+export async function saveCatalogue(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = text(fd, "id");
+  const title = text(fd, "title").slice(0, 100);
+  if (!title) return { error: "Title is required." };
+  const row = {
+    title,
+    description: text(fd, "description").slice(0, 300),
+    sort_order: int(fd, "sort_order"),
+    is_active: flag(fd, "is_active"),
+  };
+  const db = adminDb();
+  if (id) {
+    const { error } = await db.from("catalogues").update(row).eq("id", id);
+    if (error) return { error: dbError(error.message) };
+    catalogChanged();
+    return { ok: "Catalogue saved." };
+  }
+  const { data, error } = await db.from("catalogues").insert(row).select("id").single();
+  if (error || !data) return { error: dbError(error?.message ?? "Could not add the catalogue.") };
+  catalogChanged();
+  redirect(`/admin/catalogues/${data.id}`);
+}
+
+/** Step 1 of a PDF upload: a one-time link; the browser sends the file straight to storage. */
+export async function createCatalogueUpload(id: string, contentType: string, size: number) {
+  await requireAdmin();
+  if (contentType !== "application/pdf") return { error: "Please upload a PDF file." };
+  if (size > 50 * 1024 * 1024) return { error: "The PDF must be 50 MB or smaller." };
+  const path = `${id}/${crypto.randomUUID()}.pdf`;
+  const { data, error } = await adminDb().storage.from(CATALOGUE_BUCKET).createSignedUploadUrl(path);
+  if (error || !data) return { error: `Upload could not start: ${error?.message}` };
+  return { signedUrl: data.signedUrl, path };
+}
+
+/** Step 2: the PDF is uploaded, record it (and remove the old file). */
+export async function finishCatalogueUpload(id: string, path: string, size: number) {
+  await requireAdmin();
+  if (!path.startsWith(`${id}/`)) return { error: "Bad upload path." };
+  const db = adminDb();
+  const url = db.storage.from(CATALOGUE_BUCKET).getPublicUrl(path).data.publicUrl;
+  const { data: old } = await db.from("catalogues").select("file_path").eq("id", id).single();
+  const { error } = await db.from("catalogues").update({ file_url: url, file_path: path, file_size: Math.round(size) }).eq("id", id);
+  if (error) return { error: dbError(error.message) };
+  if (old?.file_path) await db.storage.from(CATALOGUE_BUCKET).remove([old.file_path]);
+  catalogChanged();
+  return { ok: true };
+}
+
+export async function deleteCatalogue(fd: FormData) {
+  await requireAdmin();
+  const db = adminDb();
+  const { data } = await db.from("catalogues").delete().eq("id", text(fd, "id")).select("file_path, cover_path").maybeSingle();
+  if (data?.file_path) await db.storage.from(CATALOGUE_BUCKET).remove([data.file_path]);
+  if (data?.cover_path) await db.storage.from(PRODUCT_IMAGE_BUCKET).remove([data.cover_path]);
+  catalogChanged();
+  redirect("/admin/catalogues");
+}
+
 // ───────────── products ─────────────
 
 function parseSpecs(input: string) {
@@ -265,9 +421,11 @@ export async function saveVariant(_prev: FormState, fd: FormData): Promise<FormS
   const id = text(fd, "id");
   const productId = text(fd, "product_id");
   const label = text(fd, "label");
-  const sku = text(fd, "sku").toUpperCase();
+  let sku = text(fd, "sku").toUpperCase();
   if (!label) return { error: "Option name is required (e.g. “8 ft × 4 ft, Matt”)." };
-  if (!sku) return { error: "SKU is required (your own product code)." };
+  // SKU is optional: a new option without one gets an automatic code (orders and invoices need one);
+  // an existing option keeps its current code when the box is left empty.
+  if (!sku && !id) sku = `SC-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 
   let price: number | null, sale: number | null;
   try {
@@ -282,8 +440,9 @@ export async function saveVariant(_prev: FormState, fd: FormData): Promise<FormS
   const row = {
     product_id: productId,
     label,
-    sku,
+    ...(sku ? { sku } : {}),
     colour: text(fd, "colour") || null,
+    thickness: text(fd, "thickness").slice(0, 40) || null,
     finish: text(fd, "finish") || null,
     dimensions: text(fd, "dimensions") || null,
     price_paise: price,
@@ -314,6 +473,8 @@ export async function deleteVariant(fd: FormData) {
 
 // ───────────── photos ─────────────
 
+type ImageTarget = "product" | "category" | "variant" | "brand" | "project" | "service" | "catalogue" | "site";
+
 const IMAGE_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -326,7 +487,7 @@ const IMAGE_TYPES: Record<string, string> = {
  * the browser sends the file straight to Supabase Storage (no size limits on
  * our server, and the secret key never reaches the browser).
  */
-export async function createImageUpload(target: { kind: "product" | "category" | "variant" | "brand" | "project"; id: string }, contentType: string, size: number) {
+export async function createImageUpload(target: { kind: ImageTarget; id: string }, contentType: string, size: number) {
   await requireAdmin();
   const ext = IMAGE_TYPES[contentType];
   if (!ext) return { error: "Please upload a JPG, PNG, WebP or AVIF image." };
@@ -338,7 +499,7 @@ export async function createImageUpload(target: { kind: "product" | "category" |
 }
 
 /** Step 2: the file is uploaded, record it. */
-export async function finishImageUpload(target: { kind: "product" | "category" | "variant" | "brand" | "project"; id: string }, path: string, alt: string) {
+export async function finishImageUpload(target: { kind: ImageTarget; id: string }, path: string, alt: string) {
   await requireAdmin();
   if (!path.startsWith(`${target.kind}/${target.id}/`)) return { error: "Bad upload path." };
   const db = adminDb();
@@ -349,6 +510,19 @@ export async function finishImageUpload(target: { kind: "product" | "category" |
     await db.from("variants").update({ image_url: url, image_path: path, thumb_url: null, thumb_path: null }).eq("id", target.id);
     const stale = [old?.image_path, old?.thumb_path].filter(Boolean) as string[];
     if (stale.length) await db.storage.from(PRODUCT_IMAGE_BUCKET).remove(stale);
+  } else if (target.kind === "site") {
+    if (!/^[a-z0-9-]{1,40}$/.test(target.id)) return { error: "Bad photo spot." };
+    const { data: old } = await db.from("site_images").select("image_path").eq("key", target.id).maybeSingle();
+    const { error } = await db.from("site_images").upsert({ key: target.id, image_url: url, image_path: path, updated_at: new Date().toISOString() });
+    if (error) return { error: dbError(error.message) };
+    if (old?.image_path) await db.storage.from(PRODUCT_IMAGE_BUCKET).remove([old.image_path]);
+  } else if (target.kind === "service" || target.kind === "catalogue") {
+    const table = target.kind === "service" ? "services" : "catalogues";
+    const [urlCol, pathCol] = target.kind === "service" ? ["image_url", "image_path"] : ["cover_url", "cover_path"];
+    const { data: old } = await db.from(table).select(pathCol).eq("id", target.id).single();
+    await db.from(table).update({ [urlCol]: url, [pathCol]: path }).eq("id", target.id);
+    const oldPath = (old as Record<string, string | null> | null)?.[pathCol];
+    if (oldPath) await db.storage.from(PRODUCT_IMAGE_BUCKET).remove([oldPath]);
   } else if (target.kind === "project") {
     const { data: old } = await db.from("projects").select("image_path").eq("id", target.id).single();
     await db.from("projects").update({ image_url: url, image_path: path }).eq("id", target.id);

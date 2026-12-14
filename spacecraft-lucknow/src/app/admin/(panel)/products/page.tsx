@@ -57,7 +57,7 @@ export default async function AdminProducts({ searchParams }: PageProps<"/admin/
                   <td className="p-3">{photos || <span className="text-muted">0</span>}</td>
                   <td className="space-x-1 p-3">
                     {p.is_active ? <Pill tone="good">Visible</Pill> : <Pill>Hidden</Pill>}
-                    {p.is_featured && <Pill tone="gold">Featured</Pill>}
+                    {p.is_featured && <Pill tone="gold">⭐ Star</Pill>}
                     {p.is_sample && <Pill tone="warn">Sample</Pill>}
                   </td>
                 </tr>

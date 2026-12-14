@@ -31,6 +31,7 @@ export type ShopVariant = {
   colour: string | null;
   finish: string | null;
   dimensions: string | null;
+  thickness: string | null;
   /** Normal price in paise. null = price on request (not sold online). */
   pricePaise: number | null;
   salePricePaise: number | null;
@@ -50,6 +51,8 @@ export type ShopProduct = {
   specifications: Record<string, string>;
   swatch: Swatch | null;
   isFeatured: boolean;
+  /** Position among the homepage star products. */
+  starOrder: number;
   isSample: boolean;
   createdAt: string;
   /** What one price buys: "sheet", "roll", "piece", "set of 2"… */

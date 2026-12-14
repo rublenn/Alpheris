@@ -66,7 +66,7 @@ export function ProductForm({ product, categories, brands }: { product?: Product
       />
       <div className="flex flex-wrap gap-6 pt-2">
         <Check label="Show on website" name="is_active" defaultChecked={product?.is_active ?? true} />
-        <Check label="Feature on homepage" name="is_featured" defaultChecked={product?.is_featured} />
+        <Check label="⭐ Star product (shown on homepage)" name="is_featured" defaultChecked={product?.is_featured} />
         <Check label="Sample / placeholder" name="is_sample" defaultChecked={product?.is_sample} />
       </div>
     </AdminForm>

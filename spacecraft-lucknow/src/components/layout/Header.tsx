@@ -3,13 +3,44 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { navLinks, site } from "@/lib/site";
+import { catalogueDownloadHref, navLinks, site } from "@/lib/site";
+import type { NavMenu } from "@/lib/shop";
 import { Logo } from "./Logo";
 import { useCart } from "@/components/shop/CartProvider";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export function Header() {
+type NavItem = (typeof navLinks)[number];
+type MenuEntry = { href: string; label: string; download?: boolean };
+
+/** The dropdown entries for a header item, built from the database (categories, services…). */
+function menuEntries(link: NavItem, menu: NavMenu): { entries: MenuEntry[]; all: string } | null {
+  if (!("menu" in link)) return null;
+  switch (link.menu) {
+    case "categories":
+      return { entries: menu.categories.map((c) => ({ href: `/categories/${c.slug}`, label: c.name })), all: "All products" };
+    case "services":
+      return { entries: menu.services.map((s) => ({ href: `/services#${s.slug}`, label: s.name })), all: "All services" };
+    case "brands":
+      return { entries: menu.brands.map((b) => ({ href: `/brands/${b.slug}`, label: b.name })), all: "All brands" };
+    case "catalogues":
+      return {
+        entries: menu.catalogues.map((c) => ({ href: catalogueDownloadHref(c.fileUrl, c.title), label: c.title, download: true })),
+        all: "All catalogues",
+      };
+  }
+}
+
+function DownloadIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true" className="shrink-0">
+      <path d="M7 1v8M3.5 5.5 7 9l3.5-3.5M1.5 12.5h11" stroke="currentColor" strokeWidth="1.4" />
+    </svg>
+  );
+}
+
+export function Header({ menu }: { menu: NavMenu }) {
+  const [expanded, setExpanded] = useState<string | null>(null);
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -58,16 +89,58 @@ export function Header() {
           <Logo onClick={() => setOpen(false)} />
 
           <nav aria-label="Main" className="hidden items-center gap-5 xl:flex 2xl:gap-8">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="group relative py-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-ink/75 transition-colors hover:text-ink"
-              >
-                {link.label}
-                <span className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-accent transition-transform duration-500 ease-luxe group-hover:origin-left group-hover:scale-x-100" />
-              </Link>
-            ))}
+            {navLinks.map((link) => {
+              const dd = menuEntries(link, menu);
+              return (
+                <div key={link.href} className="group/nav relative">
+                  <Link
+                    href={link.href}
+                    aria-haspopup={dd ? "true" : undefined}
+                    className="group relative flex items-center gap-1.5 py-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-ink/75 transition-colors hover:text-ink"
+                  >
+                    {link.label}
+                    {dd && (
+                      <svg width="9" height="6" viewBox="0 0 9 6" fill="none" aria-hidden="true" className="transition-transform duration-300 group-hover/nav:rotate-180">
+                        <path d="m1 1 3.5 3.5L8 1" stroke="currentColor" strokeWidth="1.3" />
+                      </svg>
+                    )}
+                    <span className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-accent transition-transform duration-500 ease-luxe group-hover:origin-left group-hover:scale-x-100" />
+                  </Link>
+                  {dd && (
+                    <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-focus-within/nav:visible group-focus-within/nav:opacity-100 group-hover/nav:visible group-hover/nav:opacity-100">
+                      <div className="panel min-w-[240px] bg-white py-2 shadow-[0_24px_50px_-24px_rgba(7,7,8,0.45)]">
+                        {dd.entries.length ? (
+                          <ul className="max-h-[60vh] overflow-y-auto">
+                            {dd.entries.map((e) => (
+                              <li key={e.href}>
+                                {e.download ? (
+                                  <a href={e.href} className="flex items-center justify-between gap-4 px-5 py-2.5 text-[14px] text-ink/80 hover:bg-beige hover:text-ink">
+                                    {e.label}
+                                    <DownloadIcon />
+                                  </a>
+                                ) : (
+                                  <Link href={e.href} className="block px-5 py-2.5 text-[14px] text-ink/80 hover:bg-beige hover:text-ink">
+                                    {e.label}
+                                  </Link>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="px-5 py-2.5 text-[13px] text-muted">Coming soon</p>
+                        )}
+                        <Link
+                          href={link.href}
+                          className="mt-1 flex items-center gap-2 border-t border-line px-5 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink hover:text-accent-deep"
+                        >
+                          {dd.all} →
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-4">
@@ -136,26 +209,63 @@ export function Header() {
             className="blueprint fixed inset-0 z-40 flex flex-col overflow-y-auto bg-ivory pt-[72px] xl:hidden"
           >
             <nav aria-label="Mobile" className="shell flex flex-1 flex-col justify-center py-8">
-              {navLinks.map((link, i) => (
-                <motion.div
-                  key={link.href}
-                  initial={{ opacity: 0, y: 24 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.15 + i * 0.05, ease }}
-                  className="border-b border-line"
-                >
-                  <Link
-                    href={link.href}
-                    onClick={() => setOpen(false)}
-                    className="flex items-baseline gap-4 py-4 font-display text-[clamp(1.9rem,7vw,3rem)] text-ink"
+              {navLinks.map((link, i) => {
+                const dd = menuEntries(link, menu);
+                const isOpen = expanded === link.href;
+                return (
+                  <motion.div
+                    key={link.href}
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: 0.15 + i * 0.05, ease }}
+                    className="border-b border-line"
                   >
-                    <span className="font-sans text-[11px] font-semibold tracking-[0.2em] text-accent-deep">
-                      0{i + 1}
-                    </span>
-                    {link.label}
-                  </Link>
-                </motion.div>
-              ))}
+                    <div className="flex items-center justify-between gap-3">
+                      <Link
+                        href={link.href}
+                        onClick={() => setOpen(false)}
+                        className="flex flex-1 items-baseline gap-4 py-4 font-display text-[clamp(1.9rem,7vw,3rem)] text-ink"
+                      >
+                        <span className="font-sans text-[11px] font-semibold tracking-[0.2em] text-accent-deep">0{i + 1}</span>
+                        {link.label}
+                      </Link>
+                      {dd && (
+                        <button
+                          type="button"
+                          onClick={() => setExpanded(isOpen ? null : link.href)}
+                          aria-expanded={isOpen}
+                          aria-label={`${isOpen ? "Hide" : "Show"} ${link.label}`}
+                          className="flex h-11 w-11 items-center justify-center text-ink"
+                        >
+                          <span className="relative block h-4 w-4">
+                            <span className="absolute left-0 top-1/2 h-px w-4 bg-current" />
+                            <span className={`absolute left-1/2 top-0 h-4 w-px bg-current transition-transform duration-300 ${isOpen ? "scale-y-0" : ""}`} />
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                    {dd && isOpen && (
+                      <ul className="pb-4 pl-9">
+                        {dd.entries.map((e) => (
+                          <li key={e.href}>
+                            {e.download ? (
+                              <a href={e.href} className="flex items-center gap-3 py-2 text-[16px] text-ink/80">
+                                <DownloadIcon />
+                                {e.label}
+                              </a>
+                            ) : (
+                              <Link href={e.href} onClick={() => setOpen(false)} className="block py-2 text-[16px] text-ink/80">
+                                {e.label}
+                              </Link>
+                            )}
+                          </li>
+                        ))}
+                        {!dd.entries.length && <li className="py-2 text-[14px] text-muted">Coming soon</li>}
+                      </ul>
+                    )}
+                  </motion.div>
+                );
+              })}
             </nav>
             <div className="shell flex flex-wrap items-center justify-between gap-3 pb-8 text-[13px] text-muted">
               <a href={site.phoneHref} className="font-semibold text-ink">
