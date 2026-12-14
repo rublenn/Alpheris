@@ -461,6 +461,47 @@ export async function saveVariant(_prev: FormState, fd: FormData): Promise<FormS
   return { ok: id ? `Saved “${label}”.` : `Added “${label}”.` };
 }
 
+/**
+ * One price for every option at once: all options of one product, or of every
+ * product in one category. An empty sale price removes any sale price.
+ */
+export async function applyPriceToAll(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const scope = text(fd, "scope");
+  const id = text(fd, "id");
+  if ((scope !== "product" && scope !== "category") || !id) return { error: "Nothing selected." };
+
+  let price: number | null, sale: number | null;
+  try {
+    price = rupeesToPaise(fd.get("price"));
+    sale = rupeesToPaise(fd.get("sale_price"));
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+  if (price == null) return { error: "Enter the price to apply." };
+  if (sale != null && sale >= price) return { error: "Sale price must be lower than the normal price." };
+
+  const db = adminDb();
+  let productIds = [id];
+  if (scope === "category") {
+    const { data, error } = await db.from("products").select("id").eq("category_id", id);
+    if (error) return { error: dbError(error.message) };
+    productIds = (data ?? []).map((p) => p.id as string);
+    if (!productIds.length) return { error: "This category has no products yet." };
+  }
+
+  const { data, error } = await db
+    .from("variants")
+    .update({ price_paise: price, sale_price_paise: sale })
+    .in("product_id", productIds)
+    .select("id");
+  if (error) return { error: dbError(error.message) };
+  if (!data?.length) return { error: "No options found to update." };
+  catalogChanged();
+  const where = scope === "category" ? ` in ${productIds.length} product${productIds.length === 1 ? "" : "s"}` : "";
+  return { ok: `Price applied to ${data.length} option${data.length === 1 ? "" : "s"}${where}.` };
+}
+
 export async function deleteVariant(fd: FormData) {
   await requireAdmin();
   const db = adminDb();

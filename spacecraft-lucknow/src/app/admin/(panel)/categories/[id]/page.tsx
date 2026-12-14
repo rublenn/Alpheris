@@ -3,13 +3,18 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/supabase";
 import { deleteCategory, removeCategoryImage, saveCategory } from "@/actions/admin";
 import { ActionButton, AdminForm } from "@/components/admin/AdminForm";
+import { ApplyPriceForm } from "@/components/admin/ApplyPriceForm";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { AdminHeader, Check, Field, TextArea, card } from "@/components/admin/ui";
 
 export default async function EditCategory({ params }: PageProps<"/admin/categories/[id]">) {
   await requireAdmin();
   const { id } = await params;
-  const { data: c } = await adminDb().from("categories").select("*").eq("id", id).maybeSingle();
+  const db = adminDb();
+  const [{ data: c }, { count: productCount }] = await Promise.all([
+    db.from("categories").select("*").eq("id", id).maybeSingle(),
+    db.from("products").select("id", { count: "exact", head: true }).eq("category_id", id),
+  ]);
   if (!c) notFound();
 
   return (
@@ -27,6 +32,15 @@ export default async function EditCategory({ params }: PageProps<"/admin/categor
           </AdminForm>
         </section>
         <div className="space-y-8">
+          {(productCount ?? 0) > 0 && (
+            <section className={card}>
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Same price for the whole category</h2>
+              <p className="mb-4 mt-2 text-[13px] text-muted">
+                Sets one price on every option of all {productCount} product{productCount === 1 ? "" : "s"} in this category. Use it only when they really all cost the same.
+              </p>
+              <ApplyPriceForm scope="category" id={c.id} name={c.name} />
+            </section>
+          )}
           <section className={card}>
             <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Cover photo</h2>
             {c.image_url ? (

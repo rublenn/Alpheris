@@ -11,12 +11,15 @@ export function AdminForm({
   submitLabel = "Save",
   className = "",
   resetOnSuccess = false,
+  confirmText,
 }: {
   action: (prev: FormState, fd: FormData) => Promise<FormState>;
   children: ReactNode;
   submitLabel?: string;
   className?: string;
   resetOnSuccess?: boolean;
+  /** Ask "are you sure?" before running the action. */
+  confirmText?: string;
 }) {
   const [state, formAction] = useActionState(action, {});
   const form = useRef<HTMLFormElement>(null);
@@ -25,7 +28,14 @@ export function AdminForm({
   }, [state, resetOnSuccess]);
 
   return (
-    <form ref={form} action={formAction} className={className}>
+    <form
+      ref={form}
+      action={formAction}
+      className={className}
+      onSubmit={(e) => {
+        if (confirmText && !window.confirm(confirmText)) e.preventDefault();
+      }}
+    >
       {children}
       <div className="mt-5 flex flex-wrap items-center gap-4">
         <SubmitButton label={submitLabel} />
