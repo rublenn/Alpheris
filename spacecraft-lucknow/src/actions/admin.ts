@@ -157,6 +157,43 @@ export async function deleteBrand(fd: FormData) {
   redirect("/admin/brands");
 }
 
+// ───────────── projects (proof of work) ─────────────
+
+export async function saveProject(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = text(fd, "id");
+  const title = text(fd, "title").slice(0, 80);
+  if (!title) return { error: "Title is required." };
+  const row = {
+    title,
+    location: text(fd, "location").slice(0, 80),
+    description: text(fd, "description").slice(0, 300),
+    sort_order: int(fd, "sort_order"),
+    is_active: flag(fd, "is_active"),
+  };
+  const db = adminDb();
+  if (id) {
+    const { error } = await db.from("projects").update(row).eq("id", id);
+    if (error) return { error: dbError(error.message) };
+    catalogChanged();
+    return { ok: "Project saved." };
+  }
+  const { data, error } = await db.from("projects").insert(row).select("id").single();
+  if (error || !data) return { error: dbError(error?.message ?? "Could not add the project.") };
+  catalogChanged();
+  // Straight to the project page so the photo can be added.
+  redirect(`/admin/projects/${data.id}`);
+}
+
+export async function deleteProject(fd: FormData) {
+  await requireAdmin();
+  const db = adminDb();
+  const { data } = await db.from("projects").delete().eq("id", text(fd, "id")).select("image_path").maybeSingle();
+  if (data?.image_path) await db.storage.from(PRODUCT_IMAGE_BUCKET).remove([data.image_path]);
+  catalogChanged();
+  redirect("/admin/projects");
+}
+
 // ───────────── products ─────────────
 
 function parseSpecs(input: string) {
@@ -289,7 +326,7 @@ const IMAGE_TYPES: Record<string, string> = {
  * the browser sends the file straight to Supabase Storage (no size limits on
  * our server, and the secret key never reaches the browser).
  */
-export async function createImageUpload(target: { kind: "product" | "category" | "variant" | "brand"; id: string }, contentType: string, size: number) {
+export async function createImageUpload(target: { kind: "product" | "category" | "variant" | "brand" | "project"; id: string }, contentType: string, size: number) {
   await requireAdmin();
   const ext = IMAGE_TYPES[contentType];
   if (!ext) return { error: "Please upload a JPG, PNG, WebP or AVIF image." };
@@ -301,7 +338,7 @@ export async function createImageUpload(target: { kind: "product" | "category" |
 }
 
 /** Step 2: the file is uploaded, record it. */
-export async function finishImageUpload(target: { kind: "product" | "category" | "variant" | "brand"; id: string }, path: string, alt: string) {
+export async function finishImageUpload(target: { kind: "product" | "category" | "variant" | "brand" | "project"; id: string }, path: string, alt: string) {
   await requireAdmin();
   if (!path.startsWith(`${target.kind}/${target.id}/`)) return { error: "Bad upload path." };
   const db = adminDb();
@@ -312,6 +349,10 @@ export async function finishImageUpload(target: { kind: "product" | "category" |
     await db.from("variants").update({ image_url: url, image_path: path, thumb_url: null, thumb_path: null }).eq("id", target.id);
     const stale = [old?.image_path, old?.thumb_path].filter(Boolean) as string[];
     if (stale.length) await db.storage.from(PRODUCT_IMAGE_BUCKET).remove(stale);
+  } else if (target.kind === "project") {
+    const { data: old } = await db.from("projects").select("image_path").eq("id", target.id).single();
+    await db.from("projects").update({ image_url: url, image_path: path }).eq("id", target.id);
+    if (old?.image_path) await db.storage.from(PRODUCT_IMAGE_BUCKET).remove([old.image_path]);
   } else if (target.kind === "brand") {
     const { data: old } = await db.from("brands").select("logo_url").eq("id", target.id).single();
     await db.from("brands").update({ logo_url: url }).eq("id", target.id);

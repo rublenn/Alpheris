@@ -10,6 +10,7 @@ const links = [
   { href: "/admin/products", label: "Products" },
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/brands", label: "Brands" },
+  { href: "/admin/projects", label: "Projects (proof of work)" },
 ];
 
 /** Highlights the current section (reads the URL, so it streams in). */

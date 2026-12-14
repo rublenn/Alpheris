@@ -9,7 +9,7 @@ import { About } from "@/components/home/About";
 import { Location } from "@/components/home/Location";
 import { Enquiry } from "@/components/home/Enquiry";
 import { site } from "@/lib/site";
-import { getCatalog } from "@/lib/shop";
+import { getCatalog, getProjects } from "@/lib/shop";
 import { coverImage } from "@/lib/shop-types";
 import type { Category, Swatch } from "@/lib/catalog";
 import type { BrandTeaser } from "@/components/home/Brands";
@@ -39,7 +39,7 @@ const jsonLd = {
 };
 
 export default async function HomePage() {
-  const catalog = await getCatalog();
+  const [catalog, projects] = await Promise.all([getCatalog(), getProjects()]);
 
   // Categories from the database, shaped for the animated sample-board stack.
   const categories: Category[] = catalog.categories.map((c) => {
@@ -92,7 +92,7 @@ export default async function HomePage() {
       <Brands brands={brands} />
       <Products />
       <WhySpaceCraft />
-      <Work />
+      <Work projects={projects} />
       <About />
       <Location />
       <Enquiry />

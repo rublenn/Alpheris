@@ -187,3 +187,28 @@ export function filterProducts(products: ShopProduct[], f: ProductFilters) {
       return list; // already newest first
   }
 }
+
+/** A finished project shown under "Proof of work" on the homepage. */
+export type ShopProject = { id: string; title: string; location: string; description: string; imageUrl: string };
+
+/** Shown projects with a photo, in display order. Cleared with the catalogue after admin edits. */
+export async function getProjects(): Promise<ShopProject[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+
+  if (!isDbConfigured()) return [];
+  const { data, error } = await publicDb()
+    .from("projects")
+    .select("id, title, location, description, image_url")
+    .order("sort_order")
+    .order("created_at", { ascending: false });
+  if (error) {
+    // Never take the homepage down over this section; it is simply hidden.
+    console.error(`Could not load projects: ${error.message}`);
+    return [];
+  }
+  return (data ?? [])
+    .filter((p) => p.image_url)
+    .map((p) => ({ id: p.id, title: p.title, location: p.location, description: p.description, imageUrl: p.image_url! }));
+}

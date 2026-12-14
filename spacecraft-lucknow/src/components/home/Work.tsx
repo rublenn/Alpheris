@@ -2,38 +2,22 @@
 
 import { useRef } from "react";
 import { motion } from "framer-motion";
-import { categories } from "@/lib/catalog";
-import { MaterialSwatch } from "@/components/ui/MaterialSwatch";
+import type { ShopProject } from "@/lib/shop";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 
 /**
- * Proof of work + clients.
- * EVERYTHING HERE IS A PLACEHOLDER: the project types come from the services
- * listed on the current Space Craft website, but there are no real project
- * photos, client names or logos yet. Replace them once supplied (and only
- * show client logos with the client's permission).
+ * Proof of work: real projects added in the admin panel (Projects).
+ * The section is hidden when there are none.
  */
-const projects = [
-  { type: "Home interiors", look: "louvers" },
-  { type: "Modular kitchens", look: "acrylic-laminates" },
-  { type: "Bedroom & wardrobes", look: "laminates" },
-  { type: "Office interiors", look: "charcoal-panels" },
-  { type: "Commercial fit-outs", look: "uv-marble-sheets" },
-  { type: "Wall panelling", look: "wall-panels" },
-];
-
-
-export function Work() {
+export function Work({ projects }: { projects: ShopProject[] }) {
   const frame = useRef<HTMLDivElement>(null);
+  if (!projects.length) return null;
 
   return (
     <section id="work" className="overflow-hidden py-24 lg:py-36">
       <div className="shell">
         <SectionHeader index="05" eyebrow="Proof of work" title="Spaces our *materials* shaped.">
-          Drag to browse projects.
-          <span className="mt-3 block text-[13px] text-accent-deep">
-            Placeholder project cards, real project photos will be added here.
-          </span>
+          {projects.length > 1 ? "Drag to browse projects." : "A recent project."}
         </SectionHeader>
       </div>
 
@@ -43,43 +27,41 @@ export function Work() {
           drag="x"
           dragConstraints={frame}
           dragElastic={0.08}
-         
           className="flex w-max cursor-grab gap-5 active:cursor-grabbing"
         >
-          {projects.map((project, i) => {
-            const swatch = categories.find((c) => c.slug === project.look)!.swatch;
-            return (
-              <motion.li
-                key={project.type}
-                initial={{ opacity: 0, y: 40, rotateY: -12 }}
-                whileInView={{ opacity: 1, y: 0, rotateY: 0 }}
-                viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-                transition={{ duration: 0.9, delay: i * 0.07, ease: [0.22, 1, 0.36, 1] }}
-                whileHover={{ y: -8 }}
-                className="group relative w-[78vw] max-w-[380px] select-none [perspective:1000px] sm:w-[340px]"
-              >
-                <div className="relative aspect-[4/5] overflow-hidden bg-beige">
-                  <MaterialSwatch
-                    swatch={swatch}
-                    className="pointer-events-none transition-transform duration-[1200ms] ease-luxe group-hover:scale-[1.06]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-                  <span className="absolute left-4 top-4 bg-white/90 px-2.5 py-1.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-ink">
-                    Sample project
-                  </span>
-                  <div className="absolute inset-x-5 bottom-5 text-[#fff]">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#fff]/75">
-                      {String(i + 1).padStart(2, "0")} · Photos coming soon
-                    </p>
-                    <h3 className="display plain mt-2 text-[1.9rem] leading-tight !text-[#fff]">{project.type}</h3>
-                  </div>
+          {projects.map((project, i) => (
+            <motion.li
+              key={project.id}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+              transition={{ duration: 0.6, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+              className="group relative w-[78vw] max-w-[380px] select-none sm:w-[340px]"
+            >
+              <div className="relative aspect-[4/5] overflow-hidden bg-beige">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={project.imageUrl}
+                  alt={project.location ? `${project.title}, ${project.location}` : project.title}
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-luxe group-hover:scale-[1.04]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent" />
+                <div className="absolute inset-x-5 bottom-5 text-[#fff]">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#fff]/80">
+                    {String(i + 1).padStart(2, "0")}
+                    {project.location && ` · ${project.location}`}
+                  </p>
+                  <h3 className="display plain mt-2 text-[1.9rem] leading-tight !text-[#fff]">{project.title}</h3>
+                  {project.description && <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-[#fff]/85">{project.description}</p>}
                 </div>
-              </motion.li>
-            );
-          })}
+              </div>
+            </motion.li>
+          ))}
         </motion.ul>
       </div>
-
     </section>
   );
 }
