@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/supabase";
 import { formatINR } from "@/lib/money";
 import { AdminHeader, Pill, inputClass } from "@/components/admin/ui";
+import { AutoFilterForm } from "@/components/admin/AutoFilterForm";
 
 export const metadata = { title: "Products" };
 
@@ -61,34 +62,34 @@ export default async function AdminProducts({ searchParams }: PageProps<"/admin/
           + New product
         </Link>
       </AdminHeader>
-      <form className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(200px,1.4fr)_1fr_1fr_1fr_0.8fr_auto]">
+      <AutoFilterForm className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(200px,1.4fr)_1fr_1fr_1fr_0.8fr_auto]">
         <input name="q" type="search" defaultValue={q} placeholder="Search by name…" aria-label="Search by name" className={sel} />
-        <select name="category" defaultValue={category} aria-label="Category" className={sel}>
+        <select key={`cat-${category}`} name="category" defaultValue={category} aria-label="Category" className={sel}>
           <option value="">All categories</option>
           {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
-        <select name="sub" defaultValue={sub} aria-label="Subcategory" className={sel} disabled={!category}>
+        <select key={`sub-${category}-${sub}`} name="sub" defaultValue={sub} aria-label="Subcategory" className={sel} disabled={!category}>
           <option value="">{category ? "All subcategories" : "Pick a category first"}</option>
           {category && <option value="none">No subcategory</option>}
           {subs.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
-        <select name="brand" defaultValue={brand} aria-label="Brand" className={sel}>
+        <select key={`brand-${brand}`} name="brand" defaultValue={brand} aria-label="Brand" className={sel}>
           <option value="">All brands</option>
           <option value="none">No brand</option>
           {(brands ?? []).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
         </select>
-        <select name="show" defaultValue={show} aria-label="Status" className={sel}>
+        <select key={`show-${show}`} name="show" defaultValue={show} aria-label="Status" className={sel}>
           <option value="">Visible + hidden</option>
           <option value="visible">Visible only</option>
           <option value="hidden">Hidden only</option>
         </select>
         <div className="flex gap-2">
-          <button className="h-10 flex-1 bg-ink px-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-ivory">Filter</button>
+          <button className="sr-only">Filter</button>
           {(q || category || brand || show) && (
             <Link href="/admin/products" className="flex h-10 items-center border border-line px-3 text-[12px] text-muted hover:text-ink">Clear</Link>
           )}
         </div>
-      </form>
+      </AutoFilterForm>
       {category && subs.length > 0 && (
         <div className="mb-4 flex flex-wrap gap-2">
           {[{ id: "", name: "All" }, ...subs, { id: "none", name: "No subcategory" }].map((s) => (
