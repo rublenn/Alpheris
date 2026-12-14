@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { filterProducts, getCatalog, readFilters } from "@/lib/shop";
 import { PageIntro } from "@/components/shop/bits";
 import { FilterBar } from "@/components/shop/FilterBar";
-import { GridSkeleton, ProductGrid } from "@/components/shop/ProductGrid";
+import Link from "next/link";
+import { GridSkeleton, PagedGrid, filtersHref } from "@/components/shop/ProductGrid";
 
 export async function generateMetadata({ params }: PageProps<"/categories/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -65,16 +66,41 @@ async function Results({
   slug: string;
   searchParams: PageProps<"/categories/[slug]">["searchParams"];
 }) {
-  const filters = { ...readFilters(await searchParams), category: slug };
-  const { products, brands } = await getCatalog();
+  const filters = readFilters(await searchParams);
+  const { products, brands, categories } = await getCatalog();
   const inCategory = products.filter((p) => p.category.slug === slug);
   const brandOptions = brands.filter((b) => inCategory.some((p) => p.brand?.slug === b.slug));
+  // Only groups that have products; "Other" collects products not in a group.
+  const subs = (categories.find((c) => c.slug === slug)?.subcategories ?? [])
+    .map((s) => ({ ...s, count: inCategory.filter((p) => p.subcategory?.slug === s.slug).length }))
+    .filter((s) => s.count > 0);
   const results = filterProducts(inCategory, filters);
+  const base = `/categories/${slug}`;
+  const keepFilters = { q: filters.q, brand: filters.brand, sort: filters.sort, inStock: filters.inStock };
+  const href = (page: number) => filtersHref(base, { ...keepFilters, sub: filters.sub, page });
   return (
     <>
-      <FilterBar action={`/categories/${slug}`} filters={filters} brands={brandOptions} resultCount={results.length} />
+      <FilterBar action={base} filters={filters} brands={brandOptions} resultCount={results.length} keep={{ sub: filters.sub }} />
+      {subs.length > 0 && (
+        <nav aria-label="Types" className="mt-8 flex flex-wrap gap-2">
+          {[{ slug: "", name: "All", count: inCategory.length }, ...subs].map((s) => {
+            const active = (filters.sub ?? "") === s.slug;
+            return (
+              <Link
+                key={s.slug || "all"}
+                href={filtersHref(base, { ...keepFilters, sub: s.slug })}
+                scroll={false}
+                aria-current={active ? "page" : undefined}
+                className={`border px-4 py-2.5 text-[13px] transition-colors ${active ? "border-accent bg-accent text-ivory" : "border-line text-ink hover:border-ink/40"}`}
+              >
+                {s.name} <span className={active ? "text-ivory/70" : "text-muted"}>({s.count})</span>
+              </Link>
+            );
+          })}
+        </nav>
+      )}
       <div className="mt-12">
-        <ProductGrid products={results} />
+        <PagedGrid products={results} page={filters.page ?? 1} href={href} />
       </div>
     </>
   );

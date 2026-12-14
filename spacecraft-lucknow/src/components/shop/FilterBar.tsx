@@ -17,6 +17,7 @@ export function FilterBar({
   categories,
   brands,
   resultCount,
+  keep,
 }: {
   action: string;
   filters: ProductFilters;
@@ -24,6 +25,8 @@ export function FilterBar({
   categories?: Option[];
   brands?: Option[];
   resultCount: number;
+  /** Filters set elsewhere on the page (e.g. the chosen subcategory), kept when these change. */
+  keep?: Record<string, string | undefined>;
 }) {
   const form = useRef<HTMLFormElement>(null);
   const router = useRouter();
@@ -52,6 +55,7 @@ export function FilterBar({
       }}
       className="grid gap-4 border-b border-line pb-8 sm:grid-cols-2 lg:grid-cols-12 lg:items-end"
     >
+      {Object.entries(keep ?? {}).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
       <div className="sm:col-span-2 lg:col-span-4">
         <label htmlFor="q" className={labelClass}>Search</label>
         <div className="flex">

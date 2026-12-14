@@ -11,6 +11,8 @@ export type ShopCategory = {
   blurb: string;
   imageUrl: string | null;
   swatch: CategorySwatch | null;
+  /** Groups inside this category (Locks, Handles…), in display order. */
+  subcategories: { slug: string; name: string }[];
 };
 
 export type ShopBrand = {
@@ -58,6 +60,7 @@ export type ShopProduct = {
   /** What one price buys: "sheet", "roll", "piece", "set of 2"… */
   priceUnit: string | null;
   category: { slug: string; name: string; swatch: CategorySwatch | null };
+  subcategory: { slug: string; name: string } | null;
   brand: { slug: string; name: string } | null;
   images: { url: string; alt: string }[];
   variants: ShopVariant[];

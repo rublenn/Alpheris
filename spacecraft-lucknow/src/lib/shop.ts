@@ -33,20 +33,34 @@ export async function getCatalog(): Promise<Catalog> {
   if (!isDbConfigured()) return empty;
   const db = publicDb();
 
-  const [cats, brands, products] = await Promise.all([
-    db.from("categories").select("id, slug, name, blurb, image_url, swatch").order("sort_order").order("name"),
-    db.from("brands").select("id, slug, name, description, logo_url, is_sample").order("sort_order").order("name"),
+  // Supabase sends at most 1000 rows per request, so products are read in pages.
+  const PAGE = 1000;
+  const productPage = (from: number) =>
     db
       .from("products")
       .select(
         `id, slug, name, description, material, specifications, swatch, is_featured, star_order, is_sample, created_at, price_unit,
          category:categories!inner(slug, name, swatch, is_active),
+         subcategory:subcategories(slug, name),
          brand:brands(slug, name, is_active),
          images:product_images(url, alt, sort_order),
          variants(id, sku, label, colour, finish, dimensions, thickness, price_paise, sale_price_paise, stock, sort_order, image_url, thumb_url)`,
       )
-      .order("created_at", { ascending: false }),
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, from + PAGE - 1);
+
+  const [cats, brands, first] = await Promise.all([
+    db.from("categories").select("id, slug, name, blurb, image_url, swatch, subcategories(slug, name, sort_order)").order("sort_order").order("name"),
+    db.from("brands").select("id, slug, name, description, logo_url, is_sample").order("sort_order").order("name"),
+    productPage(0),
   ]);
+  const products = { error: first.error, data: [...(first.data ?? [])] };
+  for (let from = PAGE; !products.error && products.data.length === from; from += PAGE) {
+    const next = await productPage(from);
+    products.error = next.error;
+    products.data.push(...(next.data ?? []));
+  }
 
   const error = cats.error ?? brands.error ?? products.error;
   if (error) throw new Error(`Could not load the catalogue: ${error.message}`);
@@ -59,6 +73,9 @@ export async function getCatalog(): Promise<Catalog> {
       blurb: c.blurb,
       imageUrl: c.image_url,
       swatch: c.swatch,
+      subcategories: [...((c.subcategories ?? []) as { slug: string; name: string; sort_order: number }[])]
+        .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name))
+        .map(({ slug, name }) => ({ slug, name })),
     })),
     brands: (brands.data ?? []).map((b) => ({
       id: b.id,
@@ -73,6 +90,7 @@ export async function getCatalog(): Promise<Catalog> {
       .map((p) => {
         const category = p.category as unknown as { slug: string; name: string; swatch: ShopCategory["swatch"] };
         const brand = p.brand as unknown as { slug: string; name: string } | null;
+        const subcategory = p.subcategory as unknown as { slug: string; name: string } | null;
         return {
           id: p.id,
           slug: p.slug,
@@ -87,6 +105,7 @@ export async function getCatalog(): Promise<Catalog> {
           createdAt: p.created_at,
           priceUnit: p.price_unit,
           category: { slug: category.slug, name: category.name, swatch: category.swatch },
+          subcategory: subcategory ? { slug: subcategory.slug, name: subcategory.name } : null,
           brand: brand ? { slug: brand.slug, name: brand.name } : null,
           images: [...(p.images ?? [])]
             .sort((a, b) => a.sort_order - b.sort_order)
@@ -135,6 +154,10 @@ export type ProductFilters = {
   q?: string;
   category?: string;
   brand?: string;
+  /** Subcategory slug (only inside a category page). */
+  sub?: string;
+  /** 1-based page of results. */
+  page?: number;
   /** Only show products that can be bought online right now. */
   inStock?: boolean;
   sort?: SortKey;
@@ -150,6 +173,8 @@ export function readFilters(params: Record<string, string | string[] | undefined
     q: one("q")?.slice(0, 80),
     category: one("category"),
     brand: one("brand"),
+    sub: one("sub"),
+    page: Math.max(1, parseInt(one("page") ?? "1", 10) || 1),
     inStock: one("stock") === "1",
     sort: (["newest", "price-asc", "price-desc", "name"] as const).find((s) => s === sort) ?? "newest",
   };
@@ -160,6 +185,7 @@ export function filterProducts(products: ShopProduct[], f: ProductFilters) {
   const list = products.filter((p) => {
     if (f.category && p.category.slug !== f.category) return false;
     if (f.brand && p.brand?.slug !== f.brand) return false;
+    if (f.sub && p.subcategory?.slug !== f.sub) return false;
     if (f.inStock) {
       const a = productAvailability(p);
       if (a !== "in-stock" && a !== "low-stock") return false;
@@ -170,6 +196,7 @@ export function filterProducts(products: ShopProduct[], f: ProductFilters) {
         p.description,
         p.material,
         p.category.name,
+        p.subcategory?.name,
         p.brand?.name,
         ...p.variants.flatMap((v) => [v.label, v.sku, v.colour, v.finish]),
       ]

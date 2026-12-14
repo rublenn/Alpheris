@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { filterProducts, getCatalog, readFilters } from "@/lib/shop";
 import { PageIntro } from "@/components/shop/bits";
 import { FilterBar } from "@/components/shop/FilterBar";
-import { GridSkeleton, ProductGrid } from "@/components/shop/ProductGrid";
+import { GridSkeleton, PagedGrid, filtersHref } from "@/components/shop/ProductGrid";
 
 export const metadata: Metadata = { title: "Search products" };
 
@@ -30,7 +30,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
     <>
       <FilterBar action="/search" filters={filters} categories={categories} brands={brands} resultCount={results.length} />
       <div className="mt-12">
-        <ProductGrid products={results} />
+        <PagedGrid products={results} page={filters.page ?? 1} href={(page) => filtersHref("/search", { q: filters.q, category: filters.category, brand: filters.brand, sort: filters.sort, inStock: filters.inStock, page })} />
       </div>
     </>
   );

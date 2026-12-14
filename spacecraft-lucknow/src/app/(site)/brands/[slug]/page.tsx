@@ -5,7 +5,7 @@ import { filterProducts, getCatalog, readFilters } from "@/lib/shop";
 import { PageIntro } from "@/components/shop/bits";
 import { BrandMark } from "@/components/shop/BrandMark";
 import { FilterBar } from "@/components/shop/FilterBar";
-import { GridSkeleton, ProductGrid } from "@/components/shop/ProductGrid";
+import { GridSkeleton, PagedGrid, filtersHref } from "@/components/shop/ProductGrid";
 
 export async function generateMetadata({ params }: PageProps<"/brands/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -73,7 +73,7 @@ async function Results({ slug, searchParams }: { slug: string; searchParams: Pag
     <>
       <FilterBar action={`/brands/${slug}`} filters={filters} categories={catOptions} resultCount={results.length} />
       <div className="mt-12">
-        <ProductGrid products={results} />
+        <PagedGrid products={results} page={filters.page ?? 1} href={(page) => filtersHref(`/brands/${slug}`, { q: filters.q, category: filters.category, sort: filters.sort, inStock: filters.inStock, page })} />
       </div>
     </>
   );
