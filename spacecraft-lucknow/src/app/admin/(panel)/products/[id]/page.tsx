@@ -18,7 +18,7 @@ export default async function EditProduct({ params, searchParams }: PageProps<"/
   const db = adminDb();
   const [{ data: product }, { data: categories }, { data: brands }, { data: images }, { data: variants }] = await Promise.all([
     db.from("products").select("*").eq("id", id).maybeSingle(),
-    db.from("categories").select("id, name").order("sort_order"),
+    db.from("categories").select("id, name, subcategories(id, name, sort_order)").order("sort_order"),
     db.from("brands").select("id, name").order("sort_order"),
     db.from("product_images").select("id, url, alt, sort_order").eq("product_id", id).order("sort_order"),
     db.from("variants").select("*").eq("product_id", id).order("sort_order").order("created_at"),

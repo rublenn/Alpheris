@@ -9,7 +9,7 @@ export default async function NewProduct() {
   await requireAdmin();
   const db = adminDb();
   const [{ data: categories }, { data: brands }] = await Promise.all([
-    db.from("categories").select("id, name").order("sort_order"),
+    db.from("categories").select("id, name, subcategories(id, name, sort_order)").order("sort_order"),
     db.from("brands").select("id, name").order("sort_order"),
   ]);
   return (

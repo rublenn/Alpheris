@@ -126,6 +126,40 @@ export async function deleteCategory(fd: FormData) {
   redirect("/admin/categories");
 }
 
+// ───────────── subcategories ─────────────
+
+export async function saveSubcategory(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = text(fd, "id");
+  const categoryId = text(fd, "category_id");
+  const name = text(fd, "name");
+  if (!name) return { error: "Name is required." };
+  if (!categoryId) return { error: "Category missing." };
+  const row = {
+    name,
+    slug: (await slugify(text(fd, "slug") || name)) || "type",
+    sort_order: int(fd, "sort_order"),
+  };
+  const db = adminDb();
+  const { error } = id
+    ? await db.from("subcategories").update(row).eq("id", id).eq("category_id", categoryId)
+    : await db.from("subcategories").insert({ ...row, category_id: categoryId });
+  if (error) {
+    if (error.message.includes("duplicate key")) return { error: "A subcategory with this name already exists here." };
+    return { error: dbError(error.message) };
+  }
+  catalogChanged();
+  return { ok: id ? "Subcategory saved." : `Subcategory “${name}” added.` };
+}
+
+/** Deleting a subcategory keeps its products; they just have no subcategory any more. */
+export async function deleteSubcategory(fd: FormData) {
+  await requireAdmin();
+  const { error } = await adminDb().from("subcategories").delete().eq("id", text(fd, "id"));
+  if (error) throw new Error(dbError(error.message));
+  catalogChanged();
+}
+
 // ───────────── brands ─────────────
 
 export async function saveBrand(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -375,6 +409,7 @@ export async function saveProduct(_prev: FormState, fd: FormData): Promise<FormS
     name,
     slug: (await slugify(text(fd, "slug") || name)) || "product",
     category_id: categoryId,
+    subcategory_id: text(fd, "subcategory_id") || null,
     brand_id: text(fd, "brand_id") || null,
     description: text(fd, "description"),
     material: text(fd, "material") || null,
@@ -389,6 +424,10 @@ export async function saveProduct(_prev: FormState, fd: FormData): Promise<FormS
   if (!Number.isFinite(row.gst_rate) || row.gst_rate < 0 || row.gst_rate > 40) return { error: "GST rate must be between 0 and 40." };
   if (row.hsn_code && !/^\d{4,8}$/.test(row.hsn_code)) return { error: "HSN code must be 4 to 8 digits." };
   const db = adminDb();
+  if (row.subcategory_id) {
+    const { data: sub } = await db.from("subcategories").select("category_id").eq("id", row.subcategory_id).maybeSingle();
+    if (!sub || sub.category_id !== categoryId) row.subcategory_id = null;
+  }
   if (id) {
     const { error } = await db.from("products").update(row).eq("id", id);
     if (error) return { error: dbError(error.message) };

@@ -5,6 +5,7 @@ import { deleteCategory, removeCategoryImage, saveCategory } from "@/actions/adm
 import { ActionButton, AdminForm } from "@/components/admin/AdminForm";
 import { ApplyPriceForm } from "@/components/admin/ApplyPriceForm";
 import { DiscountForm } from "@/components/admin/DiscountForm";
+import { SubcategoryManager, type SubRow } from "@/components/admin/SubcategoryManager";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { AdminHeader, Check, Field, TextArea, card } from "@/components/admin/ui";
 
@@ -12,9 +13,10 @@ export default async function EditCategory({ params }: PageProps<"/admin/categor
   await requireAdmin();
   const { id } = await params;
   const db = adminDb();
-  const [{ data: c }, { count: productCount }] = await Promise.all([
+  const [{ data: c }, { count: productCount }, { data: subs }] = await Promise.all([
     db.from("categories").select("*").eq("id", id).maybeSingle(),
     db.from("products").select("id", { count: "exact", head: true }).eq("category_id", id),
+    db.from("subcategories").select("id, name, slug, sort_order, products(count)").eq("category_id", id).order("sort_order").order("name"),
   ]);
   if (!c) notFound();
 
@@ -73,6 +75,7 @@ export default async function EditCategory({ params }: PageProps<"/admin/categor
           </section>
         </div>
       </div>
+      <SubcategoryManager categoryId={c.id} subs={(subs ?? []) as unknown as SubRow[]} />
     </>
   );
 }

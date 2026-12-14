@@ -1,5 +1,6 @@
 import { saveProduct } from "@/actions/admin";
 import { AdminForm } from "./AdminForm";
+import { CategoryPicker, type CategoryOption } from "./CategoryPicker";
 import { Check, Field, TextArea, inputClass, labelClass } from "./ui";
 
 type Option = { id: string; name: string };
@@ -8,6 +9,7 @@ export type ProductRow = {
   name: string;
   slug: string;
   category_id: string;
+  subcategory_id: string | null;
   brand_id: string | null;
   description: string;
   material: string | null;
@@ -20,20 +22,14 @@ export type ProductRow = {
   price_unit: string | null;
 };
 
-export function ProductForm({ product, categories, brands }: { product?: ProductRow; categories: Option[]; brands: Option[] }) {
+export function ProductForm({ product, categories, brands }: { product?: ProductRow; categories: CategoryOption[]; brands: Option[] }) {
   const specs = product ? Object.entries(product.specifications).map(([k, v]) => `${k}: ${v}`).join("\n") : "";
   return (
     <AdminForm action={saveProduct} submitLabel={product ? "Save product" : "Create product"} className="space-y-4">
       {product && <input type="hidden" name="id" value={product.id} />}
       <Field label="Product name" name="name" required defaultValue={product?.name} placeholder="e.g. Fluted Louver, Oak Tone" />
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="category_id" className={labelClass}>Category</label>
-          <select id="category_id" name="category_id" required defaultValue={product?.category_id ?? ""} className={`${inputClass} h-11`}>
-            <option value="" disabled>Choose…</option>
-            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        </div>
+        <CategoryPicker categories={categories} categoryId={product?.category_id} subcategoryId={product?.subcategory_id} />
         <div>
           <label htmlFor="brand_id" className={labelClass}>Brand</label>
           <select id="brand_id" name="brand_id" defaultValue={product?.brand_id ?? ""} className={`${inputClass} h-11`}>
