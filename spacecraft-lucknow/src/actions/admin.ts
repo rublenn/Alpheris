@@ -270,6 +270,15 @@ export async function deleteReview(fd: FormData) {
   catalogChanged();
 }
 
+export async function saveReviewSettings(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const { error } = await adminDb()
+    .from("site_settings")
+    .upsert({ key: "reviews-auto-publish", value: flag(fd, "auto") ? "on" : "off", updated_at: new Date().toISOString() });
+  if (error) return { error: dbError(error.message) };
+  return { ok: "Saved." };
+}
+
 export async function saveCounter(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireAdmin();
   const raw = text(fd, "value").replace(/[,\s]/g, "");

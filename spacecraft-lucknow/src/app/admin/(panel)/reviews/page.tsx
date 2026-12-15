@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/supabase";
-import { deleteReview, saveCounter, saveReview } from "@/actions/admin";
+import { deleteReview, saveCounter, saveReview, saveReviewSettings } from "@/actions/admin";
 import { ActionButton, AdminForm } from "@/components/admin/AdminForm";
 import { AdminHeader, Check, Field, Pill, card, inputClass, labelClass } from "@/components/admin/ui";
 
@@ -16,6 +16,7 @@ type Review = {
   review_date: string | null;
   sort_order: number;
   is_active: boolean;
+  from_customer: boolean;
 };
 
 function ReviewFields({ r, prefix }: { r?: Review; prefix: string }) {
@@ -48,16 +49,18 @@ function ReviewFields({ r, prefix }: { r?: Review; prefix: string }) {
 export default async function AdminReviews() {
   await requireAdmin();
   const db = adminDb();
-  const [{ data: reviews }, { data: counter }] = await Promise.all([
+  const [{ data: reviews }, { data: counter }, { data: setting }] = await Promise.all([
     db.from("site_reviews").select("*").order("sort_order").order("created_at", { ascending: false }),
     db.from("site_counters").select("*").eq("key", "units-sold").maybeSingle(),
+    db.from("site_settings").select("value").eq("key", "reviews-auto-publish").maybeSingle(),
   ]);
+  const auto = (setting?.value ?? "on") === "on";
 
   return (
     <>
       <AdminHeader title="Reviews & units sold" />
       <p className="mb-6 max-w-2xl text-[14px] text-muted">
-        These show in the &ldquo;Customer reviews&rdquo; section of the homepage. The section stays hidden until you add a review or switch on the counter. Add genuine reviews only
+        These show in the &ldquo;Customer reviews&rdquo; section of the homepage. Customers can also write their own review from the homepage. Add genuine reviews only
         (for example copied from Google or written by a customer, with their permission), and a true number of units sold.
       </p>
 
@@ -71,6 +74,17 @@ export default async function AdminReviews() {
             <Field idPrefix="c-" label="Small line under it (optional)" name="note" defaultValue={counter?.note} placeholder="Sheets, panels and fittings since 2015" />
           </div>
           <div className="mt-4"><Check label="Show the dial on the website" name="is_active" defaultChecked={counter?.is_active ?? false} /></div>
+        </AdminForm>
+      </section>
+
+      <section className={`${card} mb-8`}>
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Reviews written by customers on the website</h2>
+        <p className="mt-2 text-[13px] text-muted">
+          Customers can post a review from the homepage. Each phone or computer can send at most 3 a day, and reviews with web links are refused.
+          You can hide or delete any review below.
+        </p>
+        <AdminForm action={saveReviewSettings} className="mt-4">
+          <Check label="Show customer reviews on the website immediately (untick to check them here first)" name="auto" defaultChecked={auto} />
         </AdminForm>
       </section>
 
@@ -91,7 +105,8 @@ export default async function AdminReviews() {
               <span className="text-ink">{"★".repeat(r.rating)}<span className="text-line">{"★".repeat(5 - r.rating)}</span></span>
               <span className="font-semibold">{r.name}</span>
               {r.place && <span className="text-[13px] text-muted">{r.place}</span>}
-              {r.is_active ? <Pill tone="good">Shown</Pill> : <Pill>Hidden</Pill>}
+              {r.is_active ? <Pill tone="good">Shown</Pill> : <Pill tone="warn">Hidden</Pill>}
+              {r.from_customer && <Pill tone="gold">From website</Pill>}
               <span className="w-full truncate text-[13px] text-muted">{r.body}</span>
             </summary>
             <div className="mt-5 border-t border-line pt-5">
