@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { isDbConfigured, publicDb } from "./supabase";
+import { adminDb, isDbConfigured, publicDb } from "./supabase";
 import {
   fromPrice,
   productAvailability,
@@ -31,7 +31,10 @@ export async function getCatalog(): Promise<Catalog> {
   cacheTag(CATALOG_TAG);
 
   if (!isDbConfigured()) return empty;
-  const db = publicDb();
+  // Preview builds (Netlify branch deploys) also show products that are hidden on the
+  // live site, so new uploads can be checked before they go live. Live builds never do.
+  const showHidden = process.env.SHOW_HIDDEN_PRODUCTS === "1";
+  const db = showHidden ? adminDb() : publicDb();
 
   // Supabase sends at most 1000 rows per request, so products are read in pages.
   const PAGE = 1000;
@@ -44,15 +47,15 @@ export async function getCatalog(): Promise<Catalog> {
          subcategory:subcategories(slug, name),
          brand:brands(slug, name, is_active),
          images:product_images(url, alt, sort_order),
-         variants(id, sku, label, colour, finish, dimensions, thickness, price_paise, sale_price_paise, stock, sort_order, image_url, thumb_url)`,
+         variants(id, sku, label, colour, finish, dimensions, thickness, price_paise, sale_price_paise, stock, sort_order, image_url, thumb_url, is_active)`,
       )
       .order("created_at", { ascending: false })
       .order("id")
       .range(from, from + PAGE - 1);
 
   const [cats, brands, first] = await Promise.all([
-    db.from("categories").select("id, slug, name, blurb, image_url, swatch, subcategories(slug, name, sort_order)").order("sort_order").order("name"),
-    db.from("brands").select("id, slug, name, description, logo_url, is_sample").order("sort_order").order("name"),
+    db.from("categories").select("id, slug, name, blurb, image_url, swatch, subcategories(slug, name, sort_order)").eq("is_active", true).order("sort_order").order("name"),
+    db.from("brands").select("id, slug, name, description, logo_url, is_sample").eq("is_active", true).order("sort_order").order("name"),
     productPage(0),
   ]);
   const products = { error: first.error, data: [...(first.data ?? [])] };
@@ -86,10 +89,12 @@ export async function getCatalog(): Promise<Catalog> {
       isSample: b.is_sample,
     })),
     products: (products.data ?? [])
+      .filter((p) => (p.category as unknown as { is_active: boolean } | null)?.is_active !== false)
       // Supabase returns joined rows as objects; RLS already hides inactive ones.
       .map((p) => {
         const category = p.category as unknown as { slug: string; name: string; swatch: ShopCategory["swatch"] };
-        const brand = p.brand as unknown as { slug: string; name: string } | null;
+        const rawBrand = p.brand as unknown as { slug: string; name: string; is_active: boolean } | null;
+        const brand = rawBrand?.is_active === false ? null : rawBrand;
         const subcategory = p.subcategory as unknown as { slug: string; name: string } | null;
         return {
           id: p.id,
@@ -111,6 +116,7 @@ export async function getCatalog(): Promise<Catalog> {
             .sort((a, b) => a.sort_order - b.sort_order)
             .map((i) => ({ url: i.url, alt: i.alt })),
           variants: [...(p.variants ?? [])]
+            .filter((v) => v.is_active !== false)
             .sort((a, b) => a.sort_order - b.sort_order)
             .map((v) => ({
               id: v.id,
