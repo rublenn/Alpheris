@@ -3,12 +3,13 @@ import { Categories } from "@/components/home/Categories";
 import { Brands } from "@/components/home/Brands";
 import { Products } from "@/components/home/Products";
 import { WhySpaceCraft } from "@/components/home/WhySpaceCraft";
+import { Reviews } from "@/components/home/Reviews";
 import { Work } from "@/components/home/Work";
 import { About } from "@/components/home/About";
 import { Location } from "@/components/home/Location";
 import { Enquiry } from "@/components/home/Enquiry";
 import { site } from "@/lib/site";
-import { getCatalog, getProjects, getSiteImages } from "@/lib/shop";
+import { getCatalog, getProjects, getReviewsAndCounter, getSiteImages } from "@/lib/shop";
 import { coverImage } from "@/lib/shop-types";
 import type { Category, Swatch } from "@/lib/catalog";
 import type { BrandTeaser } from "@/components/home/Brands";
@@ -38,7 +39,7 @@ const jsonLd = {
 };
 
 export default async function HomePage() {
-  const [catalog, projects, siteImages] = await Promise.all([getCatalog(), getProjects(), getSiteImages()]);
+  const [catalog, projects, siteImages, social] = await Promise.all([getCatalog(), getProjects(), getSiteImages(), getReviewsAndCounter()]);
 
   // "Why Space Craft" block photos: uploaded in admin, else one of our own category photos.
   const whyFallback = ["wall-panels", "laminates", "charcoal-panels", "louvers"];
@@ -96,6 +97,7 @@ export default async function HomePage() {
       <Brands brands={brands} />
       <Products />
       <WhySpaceCraft photos={whyPhotos} />
+      <Reviews reviews={social.reviews} counter={social.counter} />
       <Work projects={projects} />
       <About logoUrl={siteImages["about-logo"]} />
       <Location />

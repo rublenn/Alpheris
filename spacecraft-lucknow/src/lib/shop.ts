@@ -344,3 +344,25 @@ export async function getSiteImages(): Promise<Record<string, string>> {
   }
   return Object.fromEntries((data ?? []).map((r) => [r.key, r.image_url]));
 }
+
+export type SiteReview = { id: string; name: string; place: string; rating: number; body: string; source: string; date: string | null };
+export type SiteCounter = { value: number; label: string; note: string };
+
+/** Homepage reviews and the "units sold till date" dial (both entered in admin). Hidden ones are left out. */
+export async function getReviewsAndCounter(): Promise<{ reviews: SiteReview[]; counter: SiteCounter | null }> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+
+  if (!isDbConfigured()) return { reviews: [], counter: null };
+  const db = publicDb();
+  const [{ data: reviews, error }, { data: counter }] = await Promise.all([
+    db.from("site_reviews").select("id, name, place, rating, body, source, review_date").eq("is_active", true).order("sort_order").order("created_at", { ascending: false }).limit(30),
+    db.from("site_counters").select("value, label, note").eq("key", "units-sold").eq("is_active", true).maybeSingle(),
+  ]);
+  if (error) console.error(`Could not load reviews: ${error.message}`);
+  return {
+    reviews: (reviews ?? []).map((r) => ({ id: r.id, name: r.name, place: r.place, rating: r.rating, body: r.body, source: r.source, date: r.review_date })),
+    counter: counter && Number(counter.value) > 0 ? { value: Number(counter.value), label: counter.label, note: counter.note } : null,
+  };
+}

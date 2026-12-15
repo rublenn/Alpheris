@@ -237,6 +237,58 @@ export async function resetSiteImage(fd: FormData) {
   catalogChanged();
 }
 
+// ───────────── reviews & units-sold dial ─────────────
+
+export async function saveReview(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = text(fd, "id");
+  const rating = int(fd, "rating", 5);
+  const date = text(fd, "review_date");
+  const row = {
+    name: text(fd, "name").slice(0, 60),
+    place: text(fd, "place").slice(0, 60),
+    rating: Math.min(5, Math.max(1, rating)),
+    body: text(fd, "body").slice(0, 600),
+    source: text(fd, "source").slice(0, 40),
+    review_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
+    sort_order: int(fd, "sort_order"),
+    is_active: flag(fd, "is_active"),
+    updated_at: new Date().toISOString(),
+  };
+  if (!row.name) return { error: "Customer name is required." };
+  if (!row.body) return { error: "Review text is required." };
+  const db = adminDb();
+  const { error } = id ? await db.from("site_reviews").update(row).eq("id", id) : await db.from("site_reviews").insert(row);
+  if (error) return { error: dbError(error.message) };
+  catalogChanged();
+  return { ok: id ? "Review saved." : "Review added." };
+}
+
+export async function deleteReview(fd: FormData) {
+  await requireAdmin();
+  await adminDb().from("site_reviews").delete().eq("id", text(fd, "id"));
+  catalogChanged();
+}
+
+export async function saveCounter(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const raw = text(fd, "value").replace(/[,\s]/g, "");
+  if (!/^\d{1,12}$/.test(raw)) return { error: "Enter the number of units as digits only, e.g. 42500." };
+  const { error } = await adminDb()
+    .from("site_counters")
+    .upsert({
+      key: "units-sold",
+      value: Number(raw),
+      label: text(fd, "label").slice(0, 60) || "Units sold till date",
+      note: text(fd, "note").slice(0, 120),
+      is_active: flag(fd, "is_active"),
+      updated_at: new Date().toISOString(),
+    });
+  if (error) return { error: dbError(error.message) };
+  catalogChanged();
+  return { ok: "Saved." };
+}
+
 // ───────────── star products ─────────────
 
 /** Add or remove a product from the homepage star products. */
