@@ -2,8 +2,10 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/supabase";
 import { formatINR } from "@/lib/money";
-import { AdminHeader, Pill, inputClass } from "@/components/admin/ui";
+import { AdminHeader, inputClass } from "@/components/admin/ui";
 import { AutoFilterForm } from "@/components/admin/AutoFilterForm";
+import { ProductTable, type TableProduct } from "@/components/admin/ProductTable";
+import { ExportButton } from "@/components/admin/SheetTools";
 
 export const metadata = { title: "Products" };
 
@@ -54,10 +56,30 @@ export default async function AdminProducts({ searchParams }: PageProps<"/admin/
     return `/admin/products${s ? `?${s}` : ""}`;
   };
   const sel = `${inputClass} h-10`;
+  const rows: TableProduct[] = (products ?? []).map((p) => {
+    const variants = (p.variants ?? []).filter((v) => v.is_active);
+    const prices = variants.map((v) => v.sale_price_paise ?? v.price_paise).filter((n): n is number => n != null);
+    return {
+      id: p.id,
+      name: p.name,
+      options: variants.length,
+      category: (p.category as unknown as { name: string } | null)?.name ?? "",
+      subcategory: (p.subcategory as unknown as { name: string } | null)?.name ?? "",
+      brand: (p.brand as unknown as { name: string } | null)?.name ?? "",
+      price: prices.length ? formatINR(Math.min(...prices)) : "",
+      photos: (p.product_images as unknown as { count: number }[])[0]?.count ?? 0,
+      visible: p.is_active,
+      star: p.is_featured,
+      sample: p.is_sample,
+    };
+  });
 
   return (
     <>
       <AdminHeader title="Products">
+        <Link href="/admin/products/import" className="flex h-10 items-center border border-line px-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink hover:border-ink/40">
+          Upload from Excel
+        </Link>
         <Link href="/admin/products/new" className="flex h-10 items-center bg-accent px-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-ivory hover:bg-accent-deep">
           + New product
         </Link>
@@ -103,51 +125,22 @@ export default async function AdminProducts({ searchParams }: PageProps<"/admin/
           ))}
         </div>
       )}
-      <p className="mb-3 text-[13px] text-muted">
-        {total} product{total === 1 ? "" : "s"}
-        {total > PER_PAGE && ` · page ${page} of ${pages}`}
-      </p>
-      <div className="overflow-x-auto border border-line">
-        <table className="w-full min-w-[760px] text-left text-[14px]">
-          <thead className="bg-beige text-[11px] uppercase tracking-[0.14em] text-muted">
-            <tr>
-              <th className="p-3">Product</th><th className="p-3">Category / brand</th><th className="p-3">Price</th>
-<th className="p-3">Photos</th><th className="p-3">Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {(products ?? []).map((p) => {
-              const variants = (p.variants ?? []).filter((v) => v.is_active);
-              const prices = variants.map((v) => v.sale_price_paise ?? v.price_paise).filter((n): n is number => n != null);
-              const lowest = prices.length ? Math.min(...prices) : null;
-              const photos = (p.product_images as unknown as { count: number }[])[0]?.count ?? 0;
-              return (
-                <tr key={p.id} className="hover:bg-white">
-                  <td className="p-3">
-                    <Link href={`/admin/products/${p.id}`} className="text-ink hover:text-accent-deep">{p.name}</Link>
-                    <span className="block text-[12px] text-muted">{variants.length} option{variants.length === 1 ? "" : "s"}</span>
-                  </td>
-                  <td className="p-3 text-muted">
-                    {(p.category as unknown as { name: string } | null)?.name}
-                    {(p.subcategory as unknown as { name: string } | null)?.name && (
-                      <span className="text-[12px]"> › {(p.subcategory as unknown as { name: string }).name}</span>
-                    )}
-                    <span className="block text-[12px]">{(p.brand as unknown as { name: string } | null)?.name ?? ""}</span>
-                  </td>
-                  <td className="p-3">{lowest != null ? formatINR(lowest) : <span className="text-muted">On request</span>}</td>
-                  <td className="p-3">{photos || <span className="text-muted">0</span>}</td>
-                  <td className="space-x-1 p-3">
-                    {p.is_active ? <Pill tone="good">Visible</Pill> : <Pill>Hidden</Pill>}
-                    {p.is_featured && <Pill tone="gold">⭐ Star</Pill>}
-                    {p.is_sample && <Pill tone="warn">Sample</Pill>}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        {!products?.length && <p className="p-6 text-muted">No products found.</p>}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[13px] text-muted">
+          {total} product{total === 1 ? "" : "s"}
+          {total > PER_PAGE && ` · page ${page} of ${pages}`}
+          <span className="hidden sm:inline"> · tick the boxes to change many at once</span>
+        </p>
+        <ExportButton filter={{ q, category, sub, brand, show }} total={total} />
       </div>
+      <ProductTable
+        key={`${q}|${category}|${sub}|${brand}|${show}|${page}`}
+        products={rows}
+        total={total}
+        filter={{ q, category, sub, brand, show }}
+        categories={cats.map((c) => ({ id: c.id, name: c.name, subs: [...c.subcategories].sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name)) }))}
+        brands={brands ?? []}
+      />
       {pages > 1 && (
         <nav aria-label="Pages" className="mt-5 flex flex-wrap items-center gap-2 text-[13px]">
           {page > 1 && <Link href={link({ page: String(page - 1) })} className="border border-line px-3 py-1.5 hover:border-ink/40">← Previous</Link>}
