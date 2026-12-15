@@ -1,0 +1,349 @@
+/*
+ * Plywood stack counters. Everything here is CSS gradients and transforms:
+ * no images, no canvas, no animation library. Sheets only ever animate
+ * `transform` and `opacity`, and the stack area has a fixed height so the
+ * page never shifts while it grows.
+ */
+
+.ply-card {
+  --sh: 9px; /* one plywood sheet */
+  --rx: 0deg;
+  --ry: 0deg;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-line);
+  background:
+    radial-gradient(120% 70% at 50% 100%, rgb(255 255 255 / 0.9), transparent 70%),
+    linear-gradient(180deg, #fbfbfa, #f2f2ef);
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
+}
+@media (min-width: 640px) {
+  .ply-card {
+    --sh: 12px;
+  }
+}
+@media (min-width: 1024px) {
+  .ply-card {
+    --sh: 16px;
+  }
+}
+@media (hover: hover) {
+  .ply-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 40px -24px rgb(40 25 10 / 0.35);
+  }
+}
+
+/* Wood tones: light maple for reviews, walnut for units sold. */
+.ply-maple {
+  --lam: #b88a55;
+  --face: #e2c597;
+  --face-hi: #f2dfbd;
+  --ply: #ecd7b2;
+  --glue: #b9925f;
+}
+.ply-walnut {
+  --lam: #4a2e1b;
+  --face: #8a5d3b;
+  --face-hi: #a9774f;
+  --ply: #c49a6c;
+  --glue: #6b4528;
+}
+
+/* ---------- stack area ---------- */
+
+.ply-track {
+  position: relative;
+  /* 12 sheets + room on top for the laminate face, ghost sheet and labels */
+  height: calc(var(--sh) * 12 + 62px);
+  margin-inline: auto;
+  width: 100%;
+  max-width: 340px;
+}
+
+.ply-stack {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  padding-left: 18px; /* room for the ruler */
+  transform: perspective(700px) rotateX(var(--ry)) rotateY(var(--rx));
+  transform-origin: 50% 100%;
+  transition: transform 0.4s ease-out;
+}
+.ply-tap {
+  animation: tap 0.5s ease-out;
+}
+@keyframes tap {
+  30% {
+    transform: perspective(700px) rotateX(var(--ry)) rotateY(var(--rx)) scaleY(0.985);
+  }
+}
+
+.ply-sheet {
+  position: relative;
+  width: 82%;
+  height: var(--sh);
+  flex: none;
+  border-radius: 2.5px;
+  translate: var(--jx, 0) 0;
+  background:
+    /* rounded, slightly darker ends */
+    linear-gradient(90deg, rgb(40 20 5 / 0.18), transparent 3%, transparent 97%, rgb(40 20 5 / 0.18)),
+    /* irregular grain: two periods that rarely line up */
+    repeating-linear-gradient(90deg, rgb(60 35 15 / 0.05) 0 1px, transparent 1px 13px),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.09) 0 2px, transparent 2px 31px),
+    /* veneer plies: laminate on top, glue lines between plies */
+    linear-gradient(
+      180deg,
+      var(--lam) 0 2px,
+      var(--ply) 2px 32%,
+      var(--glue) 32% 38%,
+      var(--face-hi) 38% 62%,
+      var(--glue) 62% 68%,
+      var(--ply) 68% calc(100% - 1px),
+      rgb(0 0 0 / 0.35) calc(100% - 1px)
+    );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 1px 1.5px rgb(30 15 5 / 0.25);
+  transition:
+    opacity 0.45s ease,
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.15),
+    filter 0.2s ease;
+}
+.ply-sheet.ply-hidden {
+  opacity: 0;
+  transform: translateY(-34px);
+}
+@media (hover: hover) {
+  .ply-sheet:hover {
+    filter: brightness(1.12) saturate(1.1);
+  }
+}
+
+/* The top sheet shows its laminated face in slight perspective. */
+.ply-sheet.ply-top::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 12px;
+  clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%);
+  background:
+    repeating-linear-gradient(88deg, rgb(70 40 15 / 0.08) 0 1px, transparent 1px 11px),
+    radial-gradient(80% 140% at 30% 100%, var(--face-hi), transparent 70%),
+    linear-gradient(180deg, var(--face), var(--face-hi));
+}
+
+.ply-fresh {
+  animation: drop 0.75s cubic-bezier(0.25, 0.9, 0.3, 1) both;
+}
+@keyframes drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-44px) rotate(-1.2deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(1.5px) scaleY(0.9);
+  }
+  80% {
+    transform: translateY(-0.5px) scaleY(1.03);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Dashed outline of the next sheet still to come. */
+.ply-ghost {
+  width: 82%;
+  height: var(--sh);
+  flex: none;
+  margin-bottom: 14px;
+  border: 1px dashed rgb(120 100 80 / 0.45);
+  border-radius: 2.5px;
+  transition: opacity 0.4s ease;
+}
+
+/* Steel plinth with two slotted screws. */
+.ply-base {
+  position: relative;
+  width: 92%;
+  height: 12px;
+  flex: none;
+  margin-top: 2px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #e4e6e9, #a3a8af 70%, #7d838a);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 10px 14px -8px rgb(0 0 0 / 0.45);
+}
+.ply-base::before,
+.ply-base::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background:
+    linear-gradient(45deg, transparent 44%, rgb(40 40 40 / 0.7) 44% 56%, transparent 56%),
+    radial-gradient(circle at 35% 35%, #f4f5f6, #8d939a);
+  box-shadow: 0 0.5px 0 rgb(255 255 255 / 0.6);
+}
+.ply-base::before {
+  left: 8px;
+}
+.ply-base::after {
+  right: 8px;
+}
+
+/* Measuring rule on the left: one tick per sheet. */
+.ply-ruler {
+  position: absolute;
+  left: 0;
+  bottom: 14px;
+  width: 9px;
+  border-right: 1px solid rgb(90 96 104 / 0.45);
+  background: repeating-linear-gradient(0deg, rgb(90 96 104 / 0.55) 0 1px, transparent 1px var(--sh)) bottom / 100% 100%;
+  mask: linear-gradient(90deg, transparent 30%, #000 30%);
+}
+
+/* ---------- labels ---------- */
+
+.ply-float {
+  position: absolute;
+  left: 50%;
+  white-space: nowrap;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(7 7 8 / 0.86);
+  color: #fff;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  animation: rise 2.2s ease-out forwards;
+}
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  15%,
+  70% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -16px);
+  }
+}
+
+.ply-dust {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgb(190 160 120 / 0.8);
+  pointer-events: none;
+  animation: puff 0.8s ease-out forwards;
+}
+@keyframes puff {
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), -6px) scale(0.4);
+  }
+}
+
+.ply-tip {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, 0);
+  white-space: nowrap;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  color: var(--color-ink);
+  background: #fff;
+  border: 1px solid var(--color-line);
+  pointer-events: none;
+}
+
+/* Engraved brass plate: what one sheet stands for. */
+.ply-plate {
+  position: relative;
+  overflow: hidden;
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 2px;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #4a3714;
+  text-shadow: 0 1px 0 rgb(255 240 200 / 0.6);
+  background: linear-gradient(180deg, #e2c98f, #b8955a);
+  box-shadow:
+    inset 0 1px 0 rgb(255 245 215 / 0.7),
+    inset 0 -1px 0 rgb(90 60 20 / 0.35);
+}
+.ply-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 250 230 / 0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+.ply-live .ply-plate::after {
+  animation: sheen 7s ease-in-out 1.5s infinite;
+}
+@keyframes sheen {
+  0%,
+  80% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+.ply-ratioBar {
+  position: relative;
+  height: 4px;
+  background: linear-gradient(90deg, #a9774f, #8a5d3b);
+  border-radius: 2px;
+}
+.ply-ratioBar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  min-width: 3px;
+  border-radius: 2px;
+  background: #e2c597;
+  box-shadow: 0 0 0 1px #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ply-card,
+  .ply-stack,
+  .ply-sheet,
+  .ply-ghost {
+    transition: none;
+  }
+  .ply-fresh,
+  .ply-tap,
+  .ply-float,
+  .ply-dust,
+  .ply-live .ply-plate::after {
+    animation: none;
+  }
+  .ply-sheet.ply-hidden {
+    opacity: 1;
+    transform: none;
+  }
+}

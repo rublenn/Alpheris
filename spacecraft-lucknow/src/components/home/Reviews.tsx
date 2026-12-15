@@ -1,7 +1,7 @@
-import type { SiteCounter, SiteReview } from "@/lib/shop";
+import type { ReviewStats, SiteCounter, SiteReview } from "@/lib/shop";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Reveal } from "@/components/ui/Reveal";
-import { UnitsDial } from "./UnitsDial";
+import { PlyCounters } from "./PlyCounters";
 import { WriteReview } from "./WriteReview";
 
 function Stars({ rating, size = 15 }: { rating: number; size?: number }) {
@@ -18,33 +18,20 @@ function Stars({ rating, size = 15 }: { rating: number; size?: number }) {
 
 const when = (d: string | null) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" }) : "");
 
-/** "What customers say": review cards, the units-sold dial, and a form for customers to add their own review. */
-export function Reviews({ reviews, counter }: { reviews: SiteReview[]; counter: SiteCounter | null }) {
-  const average = reviews.length ? reviews.reduce((n, r) => n + r.rating, 0) / reviews.length : 0;
-
+/** "Building trust, layer by layer": review and units-sold plywood stacks, review cards, and a form for customers to add their own review. */
+export function Reviews({ reviews, stats, counter }: { reviews: SiteReview[]; stats: ReviewStats; counter: SiteCounter | null }) {
   return (
     <section id="reviews" className="relative py-24 lg:py-32">
       <div className="shell">
-        <SectionHeader eyebrow="Customer reviews" title="What our *customers say.*">
-          {reviews.length > 0 ? (
-            <span className="flex items-center gap-3">
-              <Stars rating={average} size={18} />
-              <span>
-                <b className="text-ink">{average.toFixed(1)}</b> / 5 from {reviews.length} review{reviews.length === 1 ? "" : "s"}
-              </span>
-            </span>
-          ) : (
-            "Bought from us? Tell others how it went."
-          )}
+        <SectionHeader eyebrow="Building trust, layer by layer" title="Every review. *Every sale.* Built strong.">
+          {stats.count > 0 ? "Every sheet in a stack stands for a real number of reviews or units sold — the brass plate says how many." : "Bought from us? Tell others how it went."}
         </SectionHeader>
 
-        <div className={`grid gap-10 ${counter || reviews.length ? "mt-12" : ""} ${counter && reviews.length ? "lg:grid-cols-[300px_1fr] lg:items-start" : ""}`}>
-          {counter && (
-            <Reveal className="border border-line bg-white/60 px-6 py-10">
-              <UnitsDial value={counter.value} label={counter.label || "Units sold till date"} note={counter.note} />
-            </Reveal>
-          )}
+        <Reveal className="mt-12">
+          <PlyCounters reviews={stats.count} average={stats.average} units={counter} />
+        </Reveal>
 
+        <div className={reviews.length ? "mt-12" : ""}>
           {reviews.length > 0 && (
             <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-3">
               {reviews.slice(0, 9).map((r, i) => (

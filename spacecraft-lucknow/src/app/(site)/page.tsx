@@ -97,7 +97,7 @@ export default async function HomePage() {
       <Brands brands={brands} />
       <Products />
       <WhySpaceCraft photos={whyPhotos} />
-      <Reviews reviews={social.reviews} counter={social.counter} />
+      <Reviews reviews={social.reviews} stats={social.stats} counter={social.counter} />
       <Work projects={projects} />
       <About logoUrl={siteImages["about-logo"]} />
       <Location />

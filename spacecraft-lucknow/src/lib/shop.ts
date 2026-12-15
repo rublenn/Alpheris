@@ -347,21 +347,26 @@ export async function getSiteImages(): Promise<Record<string, string>> {
 
 export type SiteReview = { id: string; name: string; place: string; rating: number; body: string; source: string; date: string | null };
 export type SiteCounter = { value: number; label: string; note: string };
+/** Every review shown on the site (not just the ones loaded as cards). */
+export type ReviewStats = { count: number; average: number };
 
 /** Homepage reviews and the "units sold till date" dial (both entered in admin). Hidden ones are left out. */
-export async function getReviewsAndCounter(): Promise<{ reviews: SiteReview[]; counter: SiteCounter | null }> {
+export async function getReviewsAndCounter(): Promise<{ reviews: SiteReview[]; stats: ReviewStats; counter: SiteCounter | null }> {
   "use cache";
   cacheLife("hours");
   cacheTag(CATALOG_TAG);
 
-  if (!isDbConfigured()) return { reviews: [], counter: null };
+  if (!isDbConfigured()) return { reviews: [], stats: { count: 0, average: 0 }, counter: null };
   const db = publicDb();
-  const [{ data: reviews, error }, { data: counter }] = await Promise.all([
+  const [{ data: reviews, error }, { data: ratings }, { data: counter }] = await Promise.all([
     db.from("site_reviews").select("id, name, place, rating, body, source, review_date").eq("is_active", true).order("sort_order").order("created_at", { ascending: false }).limit(30),
+    db.from("site_reviews").select("rating").eq("is_active", true).limit(20000),
     db.from("site_counters").select("value, label, note").eq("key", "units-sold").eq("is_active", true).maybeSingle(),
   ]);
   if (error) console.error(`Could not load reviews: ${error.message}`);
+  const all = ratings ?? [];
   return {
+    stats: { count: all.length, average: all.length ? all.reduce((n, r) => n + Number(r.rating), 0) / all.length : 0 },
     reviews: (reviews ?? []).map((r) => ({ id: r.id, name: r.name, place: r.place, rating: r.rating, body: r.body, source: r.source, date: r.review_date })),
     counter: counter && Number(counter.value) > 0 ? { value: Number(counter.value), label: counter.label, note: counter.note } : null,
   };
