@@ -6,7 +6,7 @@ import { getCatalog, getProduct } from "@/lib/shop";
 import { ProductGallery } from "@/components/shop/ProductGallery";
 import { AddToCart } from "@/components/shop/AddToCart";
 import { VariantSelection } from "@/components/shop/VariantContext";
-import { variantAvailability } from "@/lib/shop-types";
+import { photoFit, variantAvailability } from "@/lib/shop-types";
 import { GridSkeleton, ProductGrid } from "@/components/shop/ProductGrid";
 import { site } from "@/lib/site";
 import { PageIntro } from "@/components/shop/bits";
@@ -76,6 +76,7 @@ async function ProductPageContent({ params }: PageProps<"/products/[slug]">) {
               swatch={product.swatch ?? product.category.swatch}
               name={product.name}
               isSample={product.isSample}
+              fit={photoFit(product.category.slug)}
             />
           </div>
 

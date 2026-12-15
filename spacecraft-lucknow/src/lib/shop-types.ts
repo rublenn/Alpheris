@@ -111,3 +111,12 @@ export const availabilityLabel: Record<Availability, string> = {
   "out-of-stock": "Out of stock",
   "on-request": "Price on request",
 };
+
+/**
+ * Product photos (handles, locks, doors) are shown whole on white, so nothing is cut off.
+ * Material categories keep the edge-to-edge look, where the photo is the surface itself.
+ */
+const WHOLE_PHOTO_CATEGORIES = new Set(["hardware-accessories", "readymade-door", "furniture"]);
+export function photoFit(categorySlug: string): "cover" | "contain" {
+  return WHOLE_PHOTO_CATEGORIES.has(categorySlug) ? "contain" : "cover";
+}

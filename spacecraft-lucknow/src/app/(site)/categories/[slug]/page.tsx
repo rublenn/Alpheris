@@ -82,7 +82,7 @@ async function Results({
     <>
       <FilterBar action={base} filters={filters} brands={brandOptions} resultCount={results.length} keep={{ sub: filters.sub }} />
       {subs.length > 0 && (
-        <nav aria-label="Types" className="mt-8 flex flex-wrap gap-2">
+        <nav aria-label="Types" className="-mx-4 mt-8 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
           {[{ slug: "", name: "All", count: inCategory.length }, ...subs].map((s) => {
             const active = (filters.sub ?? "") === s.slug;
             return (
@@ -91,7 +91,7 @@ async function Results({
                 href={filtersHref(base, { ...keepFilters, sub: s.slug })}
                 scroll={false}
                 aria-current={active ? "page" : undefined}
-                className={`border px-4 py-2.5 text-[13px] transition-colors ${active ? "border-accent bg-accent text-ivory" : "border-line text-ink hover:border-ink/40"}`}
+                className={`shrink-0 whitespace-nowrap border px-4 py-2.5 text-[13px] transition-colors ${active ? "border-accent bg-accent text-ivory" : "border-line text-ink hover:border-ink/40"}`}
               >
                 {s.name} <span className={active ? "text-ivory/70" : "text-muted"}>({s.count})</span>
               </Link>

@@ -12,7 +12,9 @@ export function ProductGallery({
   swatch,
   name,
   isSample,
+  fit = "cover",
 }: {
+  fit?: "cover" | "contain";
   images: { url: string; alt: string }[];
   variants: ShopVariant[];
   swatch: Swatch | null;
@@ -32,8 +34,8 @@ export function ProductGallery({
 
   return (
     <div>
-      <div className="relative aspect-[4/5] overflow-hidden bg-beige">
-        <ProductVisual image={current} swatch={swatch} alt={name} sizes="(min-width: 1024px) 50vw, 100vw" />
+      <div className={`relative overflow-hidden ${fit === "contain" ? "aspect-[4/3] bg-white" : "aspect-[4/5] bg-beige"}`}>
+        <ProductVisual image={current} swatch={swatch} alt={name} sizes="(min-width: 1024px) 50vw, 100vw" fit={fit} />
         {!current && (
           <span className="absolute left-4 top-4 bg-white/90 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink">
             Illustrative texture
@@ -59,7 +61,7 @@ export function ProductGallery({
                 }`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img.url} alt="" className="h-full w-full object-cover" loading="lazy" />
+                <img src={img.url} alt="" className={`h-full w-full ${fit === "contain" ? "bg-white object-contain p-1" : "object-cover"}`} loading="lazy" />
               </button>
             </li>
           ))}

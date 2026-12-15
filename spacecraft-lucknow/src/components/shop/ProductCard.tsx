@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { Arrow } from "@/components/ui/Button";
 import { formatINR } from "@/lib/money";
-import { coverImage, fromPrice, perUnit, productAvailability, type ShopProduct } from "@/lib/shop-types";
+import { coverImage, fromPrice, photoFit, perUnit, productAvailability, type ShopProduct } from "@/lib/shop-types";
 import { AvailabilityBadge, ProductVisual } from "./bits";
 
 /**
@@ -53,6 +53,7 @@ export function ProductCard({ product }: { product: ShopProduct }) {
             swatch={product.swatch ?? product.category.swatch}
             alt={product.name}
             sizes="(min-width: 1024px) 25vw, 50vw"
+            fit={photoFit(product.category.slug)}
             className="transition-transform duration-[1200ms] ease-luxe group-hover:scale-[1.07]"
           />
           <motion.span

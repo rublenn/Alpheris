@@ -63,7 +63,9 @@ export function ProductVisual({
   alt,
   className = "",
   sizes,
+  fit = "cover",
 }: {
+  fit?: "cover" | "contain";
   image?: { url: string; alt?: string } | null;
   swatch: Swatch | null;
   alt: string;
@@ -79,7 +81,7 @@ export function ProductVisual({
         sizes={sizes}
         loading="lazy"
         decoding="async"
-        className={`block h-full w-full object-cover ${className}`}
+        className={`block h-full w-full ${fit === "contain" ? "bg-white object-contain p-[4%]" : "object-cover"} ${className}`}
       />
     );
   }
