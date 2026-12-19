@@ -40,6 +40,16 @@ export type GoogleListing = {
 };
 
 const key = () => process.env.GOOGLE_MAPS_API_KEY?.trim() || "";
+
+/** At most this many paid listing requests per day (India time): 30 × 31 = 930, under Google's 1,000 free a month. */
+export const DAILY_GOOGLE_LIMIT = 30;
+
+/** Counts one paid request for today and refuses once the daily limit is reached. */
+async function spendOneCall() {
+  const { data, error } = await adminDb().rpc("google_call_tick");
+  if (error) throw new Error(`Could not check the Google request limit: ${error.message}`);
+  if (Number(data) > DAILY_GOOGLE_LIMIT) throw new Error(`Daily limit of ${DAILY_GOOGLE_LIMIT} Google requests reached`);
+}
 export const googleConfigured = () => Boolean(key());
 
 async function google<T>(path: string, fields: string, init?: RequestInit): Promise<T> {
@@ -77,6 +87,7 @@ type PlaceResponse = {
 };
 
 async function fetchListing(placeId: string): Promise<GoogleListing> {
+  await spendOneCall();
   const p = await google<PlaceResponse>(
     `/places/${encodeURIComponent(placeId)}`,
     "id,displayName,rating,userRatingCount,googleMapsUri,reviews",
