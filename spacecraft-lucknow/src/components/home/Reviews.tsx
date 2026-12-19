@@ -2,6 +2,8 @@ import type { ReviewStats, SiteCounter, SiteReview } from "@/lib/shop";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Reveal } from "@/components/ui/Reveal";
 import { PlyCounters } from "./PlyCounters";
+import { GoogleReviews } from "./GoogleReviews";
+import type { GoogleListing } from "@/lib/google-reviews";
 import { WriteReview } from "./WriteReview";
 
 function Stars({ rating, size = 15 }: { rating: number; size?: number }) {
@@ -19,7 +21,7 @@ function Stars({ rating, size = 15 }: { rating: number; size?: number }) {
 const when = (d: string | null) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" }) : "");
 
 /** "Building trust, layer by layer": review and units-sold plywood stacks, review cards, and a form for customers to add their own review. */
-export function Reviews({ reviews, stats, counter }: { reviews: SiteReview[]; stats: ReviewStats; counter: SiteCounter | null }) {
+export function Reviews({ reviews, stats, counter, google = null }: { reviews: SiteReview[]; stats: ReviewStats; counter: SiteCounter | null; google?: GoogleListing | null }) {
   return (
     <section id="reviews" className="relative py-24 lg:py-32">
       <div className="shell">
@@ -30,6 +32,8 @@ export function Reviews({ reviews, stats, counter }: { reviews: SiteReview[]; st
         <Reveal className="mt-12">
           <PlyCounters reviews={stats.count} average={stats.average} units={counter} />
         </Reveal>
+
+        {google && <GoogleReviews listing={google} />}
 
         <div className={reviews.length ? "mt-12" : ""}>
           {reviews.length > 0 && (

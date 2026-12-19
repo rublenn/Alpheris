@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { requireAdmin, signInAdmin, signOutAdmin } from "@/lib/admin-auth";
 import { adminDb, publicDb, PRODUCT_IMAGE_BUCKET } from "@/lib/supabase";
 import { CATALOG_TAG } from "@/lib/shop";
+import { GOOGLE_TAG, PLACE_SETTING, googleConfigured, previewListing, searchPlaces, type PlaceMatch } from "@/lib/google-reviews";
 import { rupeesToPaise } from "@/lib/money";
 import { ORDER_STATUSES } from "@/lib/orders";
 
@@ -277,6 +278,48 @@ export async function saveReviewSettings(_prev: FormState, fd: FormData): Promis
     .upsert({ key: "reviews-auto-publish", value: flag(fd, "auto") ? "on" : "off", updated_at: new Date().toISOString() });
   if (error) return { error: dbError(error.message) };
   return { ok: "Saved." };
+}
+
+// ───────────── Google reviews ─────────────
+
+export type PlaceSearchState = { error?: string; matches?: PlaceMatch[] };
+
+export async function findGooglePlace(_prev: PlaceSearchState, fd: FormData): Promise<PlaceSearchState> {
+  await requireAdmin();
+  if (!googleConfigured()) return { error: "The Google API key is not set up yet (GOOGLE_MAPS_API_KEY in Netlify)." };
+  const q = text(fd, "q").slice(0, 120);
+  if (q.length < 3) return { error: "Type the shop name and area, e.g. Space Craft PlyMall Lucknow." };
+  try {
+    const matches = await searchPlaces(q);
+    return matches.length ? { matches } : { error: "No Google listing found. Try the exact name shown on Google Maps." };
+  } catch (e) {
+    console.error(e);
+    return { error: "Google did not answer. Check that the API key is correct and Places API (New) is enabled." };
+  }
+}
+
+export async function saveGooglePlace(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = text(fd, "place_id");
+  if (id && !/^[A-Za-z0-9_-]{10,300}$/.test(id)) return { error: "That does not look like a Google listing." };
+  if (id) {
+    if (!googleConfigured()) return { error: "The Google API key is not set up yet (GOOGLE_MAPS_API_KEY in Netlify)." };
+    try {
+      await previewListing(id);
+    } catch (e) {
+      console.error(e);
+      return { error: "Google could not load this listing. Check the API key and try again." };
+    }
+  }
+  const db = adminDb().from("site_settings");
+  const { error } = id
+    ? await db.upsert({ key: PLACE_SETTING, value: id, updated_at: new Date().toISOString() })
+    : await db.delete().eq("key", PLACE_SETTING);
+  if (error) return { error: dbError(error.message) };
+  updateTag(GOOGLE_TAG);
+  updateTag(CATALOG_TAG);
+  refresh();
+  return { ok: id ? "Connected. Google reviews now show on the homepage." : "Disconnected. Google reviews are hidden." };
 }
 
 export async function saveCounter(_prev: FormState, fd: FormData): Promise<FormState> {

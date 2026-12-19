@@ -3,6 +3,8 @@ import { adminDb } from "@/lib/supabase";
 import { deleteReview, saveCounter, saveReview, saveReviewSettings } from "@/actions/admin";
 import { ActionButton, AdminForm } from "@/components/admin/AdminForm";
 import { AdminHeader, Check, Field, Pill, card, inputClass, labelClass } from "@/components/admin/ui";
+import { GooglePlacePicker } from "@/components/admin/GooglePlacePicker";
+import { PLACE_SETTING, getGoogleListing, googleConfigured } from "@/lib/google-reviews";
 
 export const metadata = { title: "Reviews & units sold" };
 
@@ -49,11 +51,17 @@ function ReviewFields({ r, prefix }: { r?: Review; prefix: string }) {
 export default async function AdminReviews() {
   await requireAdmin();
   const db = adminDb();
-  const [{ data: reviews }, { data: counter }, { data: setting }] = await Promise.all([
+  const [{ data: reviews }, { data: counter }, { data: setting }, { data: place }] = await Promise.all([
     db.from("site_reviews").select("*").order("sort_order").order("created_at", { ascending: false }),
     db.from("site_counters").select("*").eq("key", "units-sold").maybeSingle(),
     db.from("site_settings").select("value").eq("key", "reviews-auto-publish").maybeSingle(),
+    db.from("site_settings").select("value").eq("key", PLACE_SETTING).maybeSingle(),
   ]);
+  const placeId = place?.value ?? "";
+  const hasKey = googleConfigured();
+  // Same hourly cached result the homepage uses, so opening admin costs no extra Google request.
+  const listing = hasKey && placeId ? await getGoogleListing() : null;
+  const googleError = hasKey && placeId && !listing ? "Google did not answer just now. Google reviews stay hidden on the homepage until it does." : "";
   const auto = (setting?.value ?? "on") === "on";
 
   return (
@@ -65,16 +73,44 @@ export default async function AdminReviews() {
       </p>
 
       <section className={`${card} mb-8`}>
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Units sold till date (clock dial)</h2>
-        <p className="mt-2 text-[13px] text-muted">Shop and website together. The hand on the dial shows how close you are to the next round number.</p>
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Units sold till date (plywood stack)</h2>
+        <p className="mt-2 text-[13px] text-muted">Shop and website together. Shown as a plywood stack next to the reviews stack on the homepage.</p>
         <AdminForm action={saveCounter} className="mt-4">
           <div className="grid gap-4 sm:grid-cols-3">
             <Field idPrefix="c-" label="Units sold" name="value" inputMode="numeric" required defaultValue={counter?.value ?? 0} placeholder="42500" />
             <Field idPrefix="c-" label="Heading" name="label" defaultValue={counter?.label ?? "Units sold till date"} />
             <Field idPrefix="c-" label="Small line under it (optional)" name="note" defaultValue={counter?.note} placeholder="Sheets, panels and fittings since 2015" />
           </div>
-          <div className="mt-4"><Check label="Show the dial on the website" name="is_active" defaultChecked={counter?.is_active ?? false} /></div>
+          <div className="mt-4"><Check label="Show units sold on the website" name="is_active" defaultChecked={counter?.is_active ?? false} /></div>
         </AdminForm>
+      </section>
+
+      <section className={`${card} mb-8`}>
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Google reviews</h2>
+        <p className="mt-2 text-[13px] text-muted">
+          Shows your real Google rating, total number of Google reviews and up to 5 reviews that Google picks, with a link to all of them on Google Maps.
+          They refresh from Google about once an hour and cannot be edited here.
+        </p>
+        {!hasKey ? (
+          <p className="mt-4 border border-amber-500/40 bg-amber-50 p-4 text-[13px] text-amber-900">
+            Not set up yet: add your Google API key in Netlify as <b>GOOGLE_MAPS_API_KEY</b> (Site configuration → Environment variables), then deploy once.
+          </p>
+        ) : (
+          <>
+            {listing && (
+              <p className="mt-4 flex flex-wrap items-center gap-3 text-[14px]">
+                <Pill tone="good">Connected</Pill>
+                <b>{listing.name}</b>
+                <span className="text-muted">
+                  {listing.rating.toFixed(1)} ★ from {listing.count} Google reviews · {listing.reviews.length} shown
+                </span>
+              </p>
+            )}
+            {googleError && <p className="mt-4 text-[13px] text-red-700">{googleError}</p>}
+            {!placeId && <p className="mt-4 text-[13px] text-muted">Search for your shop below and choose the right listing.</p>}
+            <GooglePlacePicker current={placeId} />
+          </>
+        )}
       </section>
 
       <section className={`${card} mb-8`}>
