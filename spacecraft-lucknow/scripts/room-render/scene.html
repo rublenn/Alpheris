@@ -1,0 +1,338 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#eef0f2}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+const W = 1200, H = 860, PR = 2;
+const BG = 0xeef0f2;
+
+// ---------- seeded random ----------
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const pick = (a) => a[Math.floor(rnd() * a.length)];
+
+// ---------- procedural textures ----------
+function canvasTex(size, draw, repeat = [1, 1], srgb = true) {
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const g = c.getContext("2d"); draw(g, size);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat);
+  t.anisotropy = 16; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function grain(g, x, y, w, h, n, col, alphaMax, horizontal = true) {
+  for (let i = 0; i < n; i++) {
+    g.strokeStyle = col; g.globalAlpha = 0.03 + rnd() * alphaMax; g.lineWidth = 0.6 + rnd() * 1.6;
+    g.beginPath();
+    if (horizontal) {
+      let yy = y + rnd() * h; g.moveTo(x, yy);
+      for (let xx = x; xx <= x + w; xx += 40) { yy += (rnd() - 0.5) * 3; g.lineTo(xx, Math.min(y + h, Math.max(y, yy))); }
+    } else {
+      let xx = x + rnd() * w; g.moveTo(xx, y);
+      for (let yy = y; yy <= y + h; yy += 40) { xx += (rnd() - 0.5) * 3; g.lineTo(Math.min(x + w, Math.max(x, xx)), yy); }
+    }
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+// Light oak planks, 2m x 2m per tile; planks 0.19m wide run along x.
+const floorTex = canvasTex(2048, (g, s) => {
+  const px = s / 2.0, pw = 0.19 * px;
+  const tones = ["#b98e62", "#b28659", "#c09668", "#ad8255", "#b78b5e", "#c49c6f"];
+  for (let row = 0; row * pw < s; row++) {
+    let x = -rnd() * 1.2 * px;
+    while (x < s) {
+      const len = (0.9 + rnd() * 0.7) * px;
+      g.fillStyle = pick(tones); g.fillRect(x, row * pw, len, pw);
+      grain(g, x, row * pw, len, pw, 55, "#7a5533", 0.16);
+      // knots
+      if (rnd() < 0.25) { g.globalAlpha = 0.18; g.fillStyle = "#7a5533"; g.beginPath(); g.ellipse(x + rnd() * len, row * pw + rnd() * pw, 6 + rnd() * 8, 3, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+      g.fillStyle = "rgba(70,45,25,.55)"; g.fillRect(x + len - 1.5, row * pw, 2, pw);
+      x += len;
+    }
+    g.fillStyle = "rgba(70,45,25,.5)"; g.fillRect(0, row * pw - 1, s, 2);
+  }
+}, [5 / 2.0, 4.4 / 2.0]);
+const walnutTex = canvasTex(1024, (g, s) => {
+  g.fillStyle = "#5e3f2a"; g.fillRect(0, 0, s, s);
+  grain(g, 0, 0, s, s, 520, "#2e1d12", 0.28);
+  grain(g, 0, 0, s, s, 160, "#8a6243", 0.22);
+});
+const oakFluteTex = canvasTex(512, (g, s) => {
+  g.fillStyle = "#b88d62"; g.fillRect(0, 0, s, s);
+  grain(g, 0, 0, s, s, 260, "#6b4a2d", 0.25, false);
+  grain(g, 0, 0, s, s, 80, "#d6b086", 0.2, false);
+});
+const fabricTex = (base) => canvasTex(512, (g, s) => {
+  g.fillStyle = base; g.fillRect(0, 0, s, s);
+  const img = g.getImageData(0, 0, s, s), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * 26; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  g.putImageData(img, 0, 0);
+  g.globalAlpha = 0.07; g.strokeStyle = "#000";
+  for (let i = 0; i < s; i += 3) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, s); g.stroke(); }
+  g.globalAlpha = 1;
+}, [3, 3]);
+const marbleTex = canvasTex(1024, (g, s) => {
+  g.fillStyle = "#f3f2ef"; g.fillRect(0, 0, s, s);
+  g.filter = "blur(1.2px)";
+  for (let v = 0; v < 14; v++) {
+    g.strokeStyle = v % 3 ? "rgba(140,140,145,.35)" : "rgba(120,110,100,.45)"; g.lineWidth = 0.8 + rnd() * 2.5;
+    let x = rnd() * s, y = rnd() * s; g.beginPath(); g.moveTo(x, y);
+    for (let k = 0; k < 60; k++) { x += 14 + rnd() * 10; y += (rnd() - 0.45) * 26; g.lineTo(x % s, y % s); if (x > s) { x -= s; g.moveTo(x, y % s); } }
+    g.stroke();
+  }
+  g.filter = "none";
+});
+const plasterTex = canvasTex(512, (g, s) => {
+  g.fillStyle = "#efede8"; g.fillRect(0, 0, s, s);
+  const img = g.getImageData(0, 0, s, s), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * 7; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  g.putImageData(img, 0, 0);
+}, [4, 2]);
+const rugTex = canvasTex(1024, (g, s) => {
+  g.fillStyle = "#e7e2d8"; g.fillRect(0, 0, s, s);
+  const img = g.getImageData(0, 0, s, s), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * 18; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  g.putImageData(img, 0, 0);
+  g.strokeStyle = "rgba(90,80,70,.55)"; g.lineWidth = 10; g.strokeRect(46, 46, s - 92, s - 92);
+  g.lineWidth = 3; g.strokeRect(76, 76, s - 152, s - 152);
+});
+const artTex = canvasTex(1024, (g, s) => {
+  g.fillStyle = "#ece6db"; g.fillRect(0, 0, s, s);
+  g.fillStyle = "#c9a27a"; g.beginPath(); g.arc(s * 0.38, s * 0.42, s * 0.24, 0, 7); g.fill();
+  g.fillStyle = "#2f3438"; g.fillRect(s * 0.52, s * 0.18, s * 0.2, s * 0.62);
+  g.fillStyle = "#9aa3a8"; g.beginPath(); g.moveTo(s * 0.1, s * 0.9); g.quadraticCurveTo(s * 0.5, s * 0.55, s * 0.92, s * 0.88); g.lineTo(s * 0.92, s * 0.95); g.lineTo(s * 0.1, s * 0.95); g.fill();
+  g.fillStyle = "#b5583a"; g.beginPath(); g.arc(s * 0.72, s * 0.3, s * 0.06, 0, 7); g.fill();
+}, [1, 1]);
+
+// ---------- renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(PR); renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(BG);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const M = {
+  floor: new THREE.MeshPhysicalMaterial({ map: floorTex, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25 }),
+  model: new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.85 }),
+  plaster: new THREE.MeshStandardMaterial({ map: plasterTex, roughness: 0.92 }),
+  walnut: new THREE.MeshStandardMaterial({ map: walnutTex, roughness: 0.5 }),
+  oakFlute: new THREE.MeshStandardMaterial({ map: oakFluteTex, roughness: 0.55 }),
+  sofa: new THREE.MeshStandardMaterial({ map: fabricTex("#c4beb5"), roughness: 0.95 }),
+  chair: new THREE.MeshStandardMaterial({ map: fabricTex("#8f9a8c"), roughness: 0.95 }),
+  pillowA: new THREE.MeshStandardMaterial({ map: fabricTex("#3e4247"), roughness: 0.95 }),
+  pillowB: new THREE.MeshStandardMaterial({ map: fabricTex("#b8714d"), roughness: 0.95 }),
+  marble: new THREE.MeshPhysicalMaterial({ map: marbleTex, roughness: 0.18, clearcoat: 0.6 }),
+  blackMetal: new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.35, metalness: 0.8 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xc8a165, roughness: 0.28, metalness: 1 }),
+  screen: new THREE.MeshPhysicalMaterial({ color: 0x050607, roughness: 0.08, clearcoat: 1, metalness: 0.2 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xdfeef5, roughness: 0.02, transparent: true, opacity: 0.18, metalness: 0 }),
+  linen: new THREE.MeshStandardMaterial({ color: 0xf3efe7, roughness: 1, side: THREE.DoubleSide, transparent: true, opacity: 0.92 }),
+  rug: new THREE.MeshStandardMaterial({ map: rugTex, roughness: 1 }),
+  ceramic: new THREE.MeshPhysicalMaterial({ color: 0xe9e6e0, roughness: 0.35, clearcoat: 0.4 }),
+  ceramicDark: new THREE.MeshPhysicalMaterial({ color: 0x3b3d40, roughness: 0.4, clearcoat: 0.3 }),
+  leaf: new THREE.MeshStandardMaterial({ color: 0x4d7a3f, roughness: 0.55, side: THREE.DoubleSide }),
+  leaf2: new THREE.MeshStandardMaterial({ color: 0x3f6a35, roughness: 0.55, side: THREE.DoubleSide }),
+  art: new THREE.MeshStandardMaterial({ map: artTex, roughness: 0.9 }),
+  frame: new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.5 }),
+  shade: new THREE.MeshStandardMaterial({ color: 0xf6efe2, roughness: 0.8, emissive: 0xffd9a0, emissiveIntensity: 0.25, side: THREE.DoubleSide }),
+};
+const book = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 });
+
+function add(geo, mat, x, y, z, opt = {}) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+  if (opt.ry) m.rotation.y = opt.ry; if (opt.rx) m.rotation.x = opt.rx; if (opt.rz) m.rotation.z = opt.rz;
+  m.castShadow = opt.cast ?? true; m.receiveShadow = true; (opt.parent ?? scene).add(m); return m;
+}
+// box by min/max corners
+function box(mat, x0, y0, z0, x1, y1, z1, opt) {
+  return add(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, opt);
+}
+function rbox(mat, cx, cy, cz, w, h, d, r, opt) {
+  return add(new RoundedBoxGeometry(w, h, d, 5, r), mat, cx, cy, cz, opt);
+}
+
+// ---------- room shell (architectural model: thick cut walls on a white slab) ----------
+const RW = 5, RD = 4.4, RH = 2.75, T = 0.16;
+box(M.model, -T, -0.28, -T, RW + 0.02, 0, RD + 0.02);
+box(M.floor, 0, 0, 0, RW, 0.004, RD, { cast: false });
+// back wall (z = 0)
+box(M.plaster, 0, 0, -T, RW, RH, 0);
+box(M.model, -T, RH, -T, RW, RH + 0.002, 0, { cast: false });
+// left wall (x = 0) with a window opening z 1.55..3.05, y 0.85..2.35
+const wz0 = 1.55, wz1 = 3.05, wy0 = 0.85, wy1 = 2.35;
+box(M.plaster, -T, 0, -T, 0, RH, wz0);
+box(M.plaster, -T, 0, wz1, 0, RH, RD);
+box(M.plaster, -T, 0, wz0, 0, wy0, wz1);
+box(M.plaster, -T, wy1, wz0, 0, RH, wz1);
+box(M.model, -T, RH, -T, 0, RH + 0.002, RD, { cast: false });
+// skirting
+box(M.model, 0, 0, 0, RW, 0.08, 0.012); box(M.model, 0, 0, 0, 0.012, 0.08, RD);
+// window frame + glass
+const fr = 0.04;
+box(M.blackMetal, -T, wy0, wz0, 0.01, wy0 + fr, wz1); box(M.blackMetal, -T, wy1 - fr, wz0, 0.01, wy1, wz1);
+box(M.blackMetal, -T, wy0, wz0, 0.01, wy1, wz0 + fr); box(M.blackMetal, -T, wy0, wz1 - fr, 0.01, wy1, wz1);
+box(M.blackMetal, -T, wy0, (wz0 + wz1) / 2 - fr / 2, 0.01, wy1, (wz0 + wz1) / 2 + fr / 2);
+box(M.glass, -T / 2 - 0.005, wy0, wz0, -T / 2 + 0.005, wy1, wz1, { cast: false });
+// sheer curtains (wavy)
+function curtain(z0, z1) {
+  const g = new THREE.PlaneGeometry(z1 - z0, 2.55, 60, 1);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 38) * 0.035);
+  g.computeVertexNormals();
+  const m = add(g, M.linen, 0.09, 0.02 + 1.275, (z0 + z1) / 2, { ry: Math.PI / 2 });
+  m.castShadow = false;
+}
+curtain(wz0 - 0.45, wz0 + 0.12); curtain(wz1 - 0.12, wz1 + 0.45);
+box(M.blackMetal, 0.04, 2.6, wz0 - 0.5, 0.07, 2.62, wz1 + 0.5);
+
+// ---------- fluted panel + TV wall (back wall) ----------
+const fx0 = 2.0, fx1 = 4.6, pitch = 0.05;
+const fluteGeo = new THREE.CylinderGeometry(0.024, 0.024, RH, 16);
+const flutes = new THREE.InstancedMesh(fluteGeo, M.oakFlute, Math.floor((fx1 - fx0) / pitch));
+const dm = new THREE.Object3D();
+for (let i = 0; i < flutes.count; i++) { dm.position.set(fx0 + pitch / 2 + i * pitch, RH / 2, 0.012); dm.scale.set(1, 1, 0.55); dm.updateMatrix(); flutes.setMatrixAt(i, dm.matrix); }
+flutes.castShadow = true; flutes.receiveShadow = true; scene.add(flutes);
+box(M.walnut, fx0, 0, 0, fx1, RH, 0.01, { cast: false });
+// floating TV unit with grooves
+const ux0 = 2.25, ux1 = 4.35, uy0 = 0.26, uy1 = 0.66, uz1 = 0.47;
+box(M.walnut, ux0, uy0, 0.03, ux1, uy1, uz1);
+for (const gx of [ux0 + (ux1 - ux0) / 3, ux0 + (2 * (ux1 - ux0)) / 3]) box(M.frame, gx - 0.004, uy0 + 0.02, uz1 - 0.002, gx + 0.004, uy1 - 0.02, uz1 + 0.002, { cast: false });
+box(M.brass, ux0 + 0.05, uy1 - 0.06, uz1, ux1 - 0.05, uy1 - 0.055, uz1 + 0.006, { cast: false });
+// TV
+rbox(M.screen, 3.3, 1.45, 0.06, 1.5, 0.85, 0.035, 0.008);
+// decor on unit: books + vase + sphere
+box(book(0x2e3a45), 2.45, uy1, 0.12, 2.75, uy1 + 0.04, 0.36); box(book(0xd8cfc0), 2.47, uy1 + 0.04, 0.14, 2.72, uy1 + 0.075, 0.34);
+box(book(0xa45a3d), 2.5, uy1 + 0.075, 0.16, 2.7, uy1 + 0.1, 0.33);
+const vase = new THREE.LatheGeometry([[0, 0], [0.07, 0], [0.09, 0.08], [0.06, 0.22], [0.035, 0.3], [0.045, 0.34], [0, 0.34]].map(([x, y]) => new THREE.Vector2(x, y)), 48);
+add(vase, M.ceramic, 4.05, uy1, 0.25);
+add(new THREE.SphereGeometry(0.07, 32, 16), M.ceramicDark, 3.8, uy1 + 0.07, 0.28);
+// pampas stems in vase
+for (let i = 0; i < 9; i++) {
+  const a = rnd() * 6.28, r = 0.02 + rnd() * 0.03, h = 0.45 + rnd() * 0.25;
+  const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(4.05, uy1 + 0.3, 0.25), new THREE.Vector3(4.05 + Math.cos(a) * r * 3, uy1 + 0.3 + h * 0.6, 0.25 + Math.sin(a) * r * 3), new THREE.Vector3(4.05 + Math.cos(a) * r * 6, uy1 + 0.3 + h, 0.25 + Math.sin(a) * r * 6));
+  add(new THREE.TubeGeometry(curve, 12, 0.004, 5), book(0xb59d7c), 0, 0, 0);
+  add(new THREE.CapsuleGeometry(0.018, 0.12, 4, 8), new THREE.MeshStandardMaterial({ color: 0xe9dcc2, roughness: 1 }), curve.v2.x, curve.v2.y - 0.02, curve.v2.z);
+}
+
+// framed art on the back wall (left part)
+box(M.frame, 0.55, 1.25, 0.0, 1.55, 2.35, 0.035);
+box(M.art, 0.59, 1.29, 0.035, 1.51, 2.31, 0.037, { cast: false });
+
+// ---------- rug ----------
+rbox(M.rug, 2.05, 0.008, 2.35, 2.5, 0.014, 2.0, 0.006, { cast: false });
+
+// ---------- sofa against the left wall (under the window) ----------
+const sx0 = 0.12, sx1 = 1.05, sz0 = 1.1, sz1 = 3.5;
+const legs = (x0, z0, x1, z1) => { for (const [x, z] of [[x0 + 0.06, z0 + 0.06], [x1 - 0.06, z0 + 0.06], [x0 + 0.06, z1 - 0.06], [x1 - 0.06, z1 - 0.06]]) add(new THREE.CylinderGeometry(0.022, 0.016, 0.09, 12), M.walnut, x, 0.045, z); };
+legs(sx0, sz0, sx1, sz1);
+rbox(M.sofa, (sx0 + sx1) / 2, 0.21, (sz0 + sz1) / 2, sx1 - sx0, 0.24, sz1 - sz0, 0.05);
+rbox(M.sofa, sx0 + 0.11, 0.5, (sz0 + sz1) / 2, 0.22, 0.6, sz1 - sz0 - 0.02, 0.06); // back frame
+for (const z of [sz0 + 0.62, sz1 - 0.62]) {
+  rbox(M.sofa, (sx0 + sx1) / 2 + 0.08, 0.4, z, 0.7, 0.16, 1.02, 0.07); // seat cushion
+  rbox(M.sofa, sx0 + 0.3, 0.64, z, 0.22, 0.48, 1.0, 0.09, { rz: -0.18 }); // back cushion
+}
+for (const z of [sz0 + 0.08, sz1 - 0.08]) rbox(M.sofa, (sx0 + sx1) / 2, 0.45, z, sx1 - sx0, 0.36, 0.17, 0.07); // arms
+rbox(M.pillowA, sx0 + 0.42, 0.66, sz0 + 0.42, 0.14, 0.4, 0.4, 0.1, { rz: -0.25, ry: 0.25 });
+rbox(M.pillowB, sx0 + 0.42, 0.65, sz1 - 0.45, 0.14, 0.38, 0.38, 0.1, { rz: -0.25, ry: -0.2 });
+// throw blanket
+rbox(new THREE.MeshStandardMaterial({ map: fabricTex("#d9d3c8"), roughness: 1 }), 0.72, 0.495, sz1 - 0.7, 0.6, 0.03, 0.45, 0.012, { ry: 0.15 });
+
+// side table + lamp-ish candle
+add(new THREE.CylinderGeometry(0.22, 0.22, 0.025, 48), M.marble, 0.42, 0.55, 3.85);
+add(new THREE.CylinderGeometry(0.02, 0.02, 0.54, 12), M.brass, 0.42, 0.27, 3.85);
+add(new THREE.CylinderGeometry(0.16, 0.16, 0.015, 48), M.brass, 0.42, 0.008, 3.85);
+add(new THREE.CylinderGeometry(0.045, 0.045, 0.1, 24), M.ceramicDark, 0.42, 0.61, 3.85);
+
+// ---------- coffee table (round marble on brass) ----------
+add(new THREE.CylinderGeometry(0.48, 0.48, 0.04, 64), M.marble, 2.0, 0.4, 2.35);
+add(new THREE.CylinderGeometry(0.24, 0.3, 0.38, 48), M.brass, 2.0, 0.19, 2.35);
+box(book(0xe6e0d6), 1.85, 0.42, 2.2, 2.15, 0.45, 2.42, { ry: 0.3 });
+add(new THREE.SphereGeometry(0.05, 24, 16), M.ceramicDark, 2.22, 0.47, 2.48);
+
+// ---------- armchair facing the sofa ----------
+const ac = new THREE.Group(); ac.position.set(3.35, 0, 2.75); ac.rotation.y = -Math.PI / 2 - 0.35; scene.add(ac);
+for (const [x, z] of [[-0.32, -0.3], [0.32, -0.3], [-0.32, 0.3], [0.32, 0.3]]) add(new THREE.CylinderGeometry(0.02, 0.014, 0.16, 12), M.walnut, x, 0.08, z, { parent: ac });
+rbox(M.chair, 0, 0.27, 0, 0.8, 0.2, 0.78, 0.06, { parent: ac });
+rbox(M.chair, 0, 0.6, -0.33, 0.8, 0.5, 0.16, 0.07, { parent: ac, rx: -0.12 });
+for (const x of [-0.35, 0.35]) rbox(M.chair, x, 0.45, 0, 0.12, 0.22, 0.76, 0.05, { parent: ac });
+rbox(M.chair, 0, 0.4, 0.04, 0.6, 0.1, 0.62, 0.05, { parent: ac });
+
+// ---------- arc floor lamp behind the sofa end ----------
+add(new THREE.CylinderGeometry(0.16, 0.18, 0.04, 48), M.ceramicDark, 0.35, 0.02, 0.55);
+const arc = new THREE.CatmullRomCurve3([new THREE.Vector3(0.35, 0.04, 0.55), new THREE.Vector3(0.38, 1.4, 0.6), new THREE.Vector3(0.6, 2.05, 0.9), new THREE.Vector3(1.05, 2.12, 1.4), new THREE.Vector3(1.3, 1.9, 1.75)]);
+add(new THREE.TubeGeometry(arc, 64, 0.012, 8), M.blackMetal, 0, 0, 0);
+const dome = add(new THREE.SphereGeometry(0.22, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), M.shade, 1.3, 1.78, 1.75);
+const bulb = new THREE.PointLight(0xffc98a, 1.6, 3.5, 2); bulb.position.set(1.3, 1.7, 1.75); scene.add(bulb);
+add(new THREE.SphereGeometry(0.04, 16, 8), new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffe2b0, emissiveIntensity: 2 }), 1.3, 1.72, 1.75, { cast: false });
+
+// ---------- plant (fiddle leaf fig) in the back-right corner ----------
+const potPts = [[0, 0], [0.17, 0], [0.2, 0.05], [0.21, 0.42], [0.19, 0.44], [0, 0.44]].map(([x, y]) => new THREE.Vector2(x, y));
+add(new THREE.LatheGeometry(potPts, 48), M.ceramic, 4.72, 0, 0.45);
+add(new THREE.CylinderGeometry(0.185, 0.185, 0.01, 32), new THREE.MeshStandardMaterial({ color: 0x3b2a1e, roughness: 1 }), 4.72, 0.42, 0.45);
+const leafShape = new THREE.Shape(); leafShape.moveTo(0, 0); leafShape.bezierCurveTo(0.13, 0.05, 0.12, 0.25, 0, 0.32); leafShape.bezierCurveTo(-0.12, 0.25, -0.13, 0.05, 0, 0);
+const leafGeo = new THREE.ShapeGeometry(leafShape, 12);
+const trunk = new THREE.CatmullRomCurve3([new THREE.Vector3(4.72, 0.42, 0.45), new THREE.Vector3(4.7, 1.0, 0.47), new THREE.Vector3(4.66, 1.6, 0.5), new THREE.Vector3(4.62, 1.95, 0.52)]);
+add(new THREE.TubeGeometry(trunk, 24, 0.018, 8), M.walnut, 0, 0, 0);
+for (let i = 0; i < 46; i++) {
+  const t = 0.35 + rnd() * 0.65, p = trunk.getPoint(t);
+  const leaf = new THREE.Mesh(leafGeo, rnd() < 0.5 ? M.leaf : M.leaf2);
+  const a = rnd() * Math.PI * 2;
+  leaf.position.set(p.x + Math.cos(a) * 0.05, p.y, p.z + Math.sin(a) * 0.05);
+  leaf.rotation.set(-0.6 - rnd() * 0.7, a, (rnd() - 0.5) * 0.6, "YXZ");
+  const s = 0.75 + rnd() * 0.55; leaf.scale.set(s, s, s);
+  leaf.castShadow = true; leaf.receiveShadow = true; scene.add(leaf);
+}
+
+// ---------- ground under the model ----------
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.18 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -0.281; ground.receiveShadow = true; scene.add(ground);
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight(0xf2f5fb, 0xd9cfc3, 0.38));
+const sun = new THREE.DirectionalLight(0xffe9c8, 7.5);
+sun.position.set(-7.5, 4.6, 3.4); sun.target.position.set(1.8, 0, 2.2); scene.add(sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 6;
+Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 25 });
+scene.add(sun);
+const key = new THREE.DirectionalLight(0xffffff, 0.9);
+key.position.set(9, 9, 10); key.castShadow = true; key.shadow.mapSize.set(4096, 4096); key.shadow.radius = 10; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 40 });
+key.target.position.set(2.4, 0, 2.2); scene.add(key.target); scene.add(key);
+
+// ---------- camera + post ----------
+const camera = new THREE.PerspectiveCamera(26, W / H, 0.1, 100);
+const target = new THREE.Vector3(2.4, 0.85, 1.95);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const ao = new GTAOPass(scene, camera, W * PR, H * PR);
+ao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 16 });
+ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+ao.blendIntensity = 0.85;
+composer.addPass(ao);
+composer.addPass(new OutputPass());
+
+window.renderAt = (deg) => {
+  const a = THREE.MathUtils.degToRad(45 + deg), r = 10.7;
+  camera.position.set(target.x + Math.sin(a) * r, 6.8, target.z + Math.cos(a) * r);
+  camera.lookAt(target);
+  composer.render();
+  return renderer.domElement.toDataURL("image/png");
+};
+window.ready = true;
+</script></body></html>

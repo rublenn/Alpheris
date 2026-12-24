@@ -1,0 +1,33 @@
+{
+  "name": "spacecraft-lucknow",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "framer-motion": "^14.13.0",
+    "maplibre-gl": "^4.7.1",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "read-excel-file": "9.3.20",
+    "server-only": "^0.0.1",
+    "write-excel-file": "4.1.1"
+  },
+  "devDependencies": {
+    "@netlify/plugin-nextjs": "^5.16.7",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}
