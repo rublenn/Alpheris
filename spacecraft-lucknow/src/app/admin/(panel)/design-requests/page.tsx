@@ -62,6 +62,25 @@ export default async function DesignRequests({ searchParams }: PageProps<"/admin
                       {" · "}
                       <a href={`https://wa.me/91${r.phone}`} target="_blank" rel="noopener noreferrer" className="text-accent-deep underline underline-offset-4">WhatsApp</a>
                     </p>
+                    {(r.address_line || r.pincode) && (
+                      <p className="mt-2 max-w-2xl text-[14px] text-ink">
+                        {[r.address_line, r.locality, r.city && r.state ? `${r.city}, ${r.state}` : r.city, r.pincode].filter(Boolean).join(", ")}
+                        {r.pincode && (
+                          <span className={`ml-2 text-[12px] ${r.pin_verified ? "text-emerald-800" : "text-amber-800"}`}>
+                            {r.pin_verified ? "✓ PIN checked" : "PIN not checked"}
+                          </span>
+                        )}
+                        {" · "}
+                        <a
+                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([r.address_line, r.locality, r.city, r.pincode].filter(Boolean).join(", "))}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-accent-deep underline underline-offset-4"
+                        >
+                          Map ↗
+                        </a>
+                      </p>
+                    )}
                     <p className="mt-2 text-[14px] text-muted">
                       {r.carpet_area_sqft ? `${r.carpet_area_sqft} sq ft` : "Area not given"}
                       {r.property_type ? ` · ${r.property_type}` : ""}

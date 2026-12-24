@@ -3,7 +3,8 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { createFloorPlanUpload, submitDesignRequest } from "@/actions/design";
+import { checkPincode, createFloorPlanUpload, submitDesignRequest } from "@/actions/design";
+import type { PinResult } from "@/lib/pincode";
 import { Room3D } from "@/components/home/Room3D";
 
 /**
@@ -11,7 +12,8 @@ import { Room3D } from "@/components/home/Room3D";
  *  - <DesignOffer autoOpen /> sits on the homepage and opens once, shortly
  *    after the page loads (not again for a few days after it is closed).
  *  - Any <OpenDesignOffer> button on the page opens it too.
- * Step 1 shows the offer, step 2 the form (name, mobile, carpet area, floor plan).
+ * Step 1 shows the offer, step 2 the form (name, mobile, property address with a
+ * checked PIN code, carpet area, floor plan).
  */
 
 const OPEN_EVENT = "plymall:open-design-offer";
@@ -47,6 +49,10 @@ export function DesignOffer({ autoOpen = false }: { autoOpen?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [pin, setPin] = useState("");
+  const [pinInfo, setPinInfo] = useState<PinResult | null>(null);
+  const [pinBusy, setPinBusy] = useState(false);
+  const pinAsked = useRef("");
   const firstField = useRef<HTMLInputElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
 
@@ -109,10 +115,34 @@ export function DesignOffer({ autoOpen = false }: { autoOpen?: boolean }) {
     else closeBtn.current?.focus();
   }, [open, step]);
 
+  // Check the PIN with India Post as soon as 6 digits are typed.
+  async function onPin(value: string) {
+    const v = value.replace(/\D/g, "").slice(0, 6);
+    setPin(v);
+    setError("");
+    if (v.length < 6) {
+      pinAsked.current = "";
+      return setPinInfo(null);
+    }
+    if (pinAsked.current === v) return;
+    pinAsked.current = v;
+    setPinBusy(true);
+    try {
+      const res = await checkPincode(v);
+      if (pinAsked.current === v) setPinInfo(res);
+    } catch {
+      if (pinAsked.current === v) setPinInfo({ status: "unavailable", pin: v });
+    } finally {
+      if (pinAsked.current === v) setPinBusy(false);
+    }
+  }
+
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
     setError("");
+    if (pin.length !== 6) return setError("Please enter the 6-digit PIN code of the property.");
+    if (pinInfo?.status === "missing") return setError("This PIN code does not exist. Please check the 6-digit PIN of the property.");
     setBusy(true);
     const fd = new FormData(e.currentTarget);
     try {
@@ -131,6 +161,9 @@ export function DesignOffer({ autoOpen = false }: { autoOpen?: boolean }) {
       const result = await submitDesignRequest({
         name: String(fd.get("name") ?? ""),
         phone: String(fd.get("phone") ?? ""),
+        addressLine: String(fd.get("address") ?? ""),
+        locality: String(fd.get("locality") ?? ""),
+        pincode: pin,
         carpetArea: String(fd.get("area") ?? ""),
         propertyType: String(fd.get("type") ?? ""),
         notes: "",
@@ -253,6 +286,69 @@ export function DesignOffer({ autoOpen = false }: { autoOpen?: boolean }) {
                   />
                 </div>
               </div>
+              <fieldset className="grid gap-4 border-t border-line pt-5">
+                <legend className="sr-only">Property address</legend>
+                <p className={label} aria-hidden="true">Property address</p>
+                <div>
+                  <label htmlFor="do-address" className="text-[13px] text-muted">House / flat no., building, street</label>
+                  <input id="do-address" name="address" required minLength={5} maxLength={160} autoComplete="address-line1" placeholder="e.g. B-204, Shalimar Gallant, Vibhuti Khand" className={field} />
+                </div>
+                <div className="grid gap-4 sm:grid-cols-[1fr_150px]">
+                  <div>
+                    <label htmlFor="do-locality" className="text-[13px] text-muted">Area / locality</label>
+                    <input
+                      id="do-locality"
+                      name="locality"
+                      required
+                      minLength={3}
+                      maxLength={100}
+                      autoComplete="address-level3"
+                      list={pinInfo?.status === "found" ? "do-areas" : undefined}
+                      placeholder="e.g. Gomti Nagar"
+                      className={field}
+                    />
+                    {pinInfo?.status === "found" && (
+                      <datalist id="do-areas">
+                        {pinInfo.areas.map((a) => (
+                          <option key={a} value={a} />
+                        ))}
+                      </datalist>
+                    )}
+                  </div>
+                  <div>
+                    <label htmlFor="do-pin" className="text-[13px] text-muted">PIN code</label>
+                    <input
+                      id="do-pin"
+                      name="pincode"
+                      required
+                      inputMode="numeric"
+                      autoComplete="postal-code"
+                      pattern="[1-9][0-9]{5}"
+                      maxLength={6}
+                      title="6-digit PIN code"
+                      placeholder="226010"
+                      value={pin}
+                      onChange={(e) => onPin(e.target.value)}
+                      aria-describedby="do-pin-status"
+                      aria-invalid={pinInfo?.status === "missing" || undefined}
+                      className={`${field} ${pinInfo?.status === "missing" ? "border-red-700/60" : pinInfo?.status === "found" ? "border-emerald-700/50" : ""}`}
+                    />
+                  </div>
+                </div>
+                <p id="do-pin-status" aria-live="polite" className="-mt-1 min-h-[18px] text-[12.5px]">
+                  {pinBusy ? (
+                    <span className="text-muted">Checking PIN code…</span>
+                  ) : pinInfo?.status === "found" ? (
+                    <span className="text-emerald-800">
+                      ✓ {pinInfo.district}, {pinInfo.state}
+                    </span>
+                  ) : pinInfo?.status === "missing" ? (
+                    <span className="text-red-700">This PIN code does not exist. Please check it.</span>
+                  ) : pinInfo?.status === "unavailable" ? (
+                    <span className="text-muted">Could not check the PIN right now. You can still send the request.</span>
+                  ) : null}
+                </p>
+              </fieldset>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="do-area" className={label}>Carpet area (sq ft)</label>
@@ -291,13 +387,13 @@ export function DesignOffer({ autoOpen = false }: { autoOpen?: boolean }) {
 
             <button
               type="submit"
-              disabled={busy}
+              disabled={busy || pinBusy}
               className="mt-7 w-full btn-graphite py-4 text-[12px] font-semibold uppercase tracking-[0.2em] text-white transition-opacity hover:opacity-90 disabled:opacity-60"
             >
               {busy ? (file ? "Uploading…" : "Sending…") : "Get my free 3D design"}
             </button>
             <p className="mt-3 text-center text-[12px] text-muted">
-              We use your number only to contact you about this design.
+              We use your number and address only to contact you about this design.
             </p>
           </form>
         )}
