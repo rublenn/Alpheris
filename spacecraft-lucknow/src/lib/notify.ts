@@ -70,7 +70,7 @@ export async function notifyNewOrder(orderId: string) {
 }
 
 /** Emails the shop about a new free-3D-design request (same Resend settings as orders). */
-type DesignRequestAlert = { id: string; name: string; phone: string; area: number | null; type: string | null; notes: string; hasPlan: boolean };
+type DesignRequestAlert = { id: string; name: string; phone: string; area: number | null; type: string | null; notes: string; hasPlan: boolean; address?: string };
 
 /** Tell the shop about a new free 3D design request: WhatsApp and/or email, whichever is set up. */
 export async function notifyDesignRequest(r: DesignRequestAlert) {
@@ -144,6 +144,7 @@ async function emailDesignRequest(r: DesignRequestAlert) {
     `New free 3D design request from ${r.name}`,
     "",
     `Phone: +91 ${r.phone}`,
+    r.address ? `Address: ${r.address}` : "",
     `Carpet area: ${r.area ? `${r.area} sq ft` : "not given"}`,
     r.type ? `Property: ${r.type}` : "",
     `Floor plan: ${r.hasPlan ? "uploaded" : "not uploaded"}`,

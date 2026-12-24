@@ -3,6 +3,7 @@
 import { after } from "next/server";
 import { adminDb } from "@/lib/supabase";
 import { notifyDesignRequest } from "@/lib/notify";
+import { lookupPincode, type PinResult } from "@/lib/pincode";
 
 /**
  * Free 3D interior design offer (homepage popup).
@@ -32,9 +33,26 @@ export async function createFloorPlanUpload(contentType: string, size: number) {
   return { signedUrl: data.signedUrl, path };
 }
 
+/** Checks a PIN code while the customer types (the form shows the matching city and areas). */
+export async function checkPincode(pin: string): Promise<PinResult> {
+  return lookupPincode(pin);
+}
+
+/** Rejects obvious junk such as "aaaa", "test", "asdf" or "123" in an address part. */
+function looksReal(v: string, min: number) {
+  const t = v.toLowerCase().replace(/\s+/g, " ").trim();
+  if (t.length < min || !/[a-z]/.test(t)) return false;
+  if (/^(.)\1+$/.test(t.replace(/[^a-z0-9]/g, ""))) return false;
+  if (/^(test|testing|asdf+|qwerty|abc|xyz|na|n\/a|none|nil|address|home|house)$/.test(t)) return false;
+  return true;
+}
+
 export type DesignRequestInput = {
   name: string;
   phone: string;
+  addressLine: string;
+  locality: string;
+  pincode: string;
   carpetArea: string;
   propertyType: string;
   notes: string;
@@ -50,11 +68,19 @@ export async function submitDesignRequest(input: DesignRequestInput): Promise<{ 
   const propertyType = String(input.propertyType ?? "").trim().slice(0, 40) || null;
   const notes = String(input.notes ?? "").trim().slice(0, 1000);
   const planPath = input.floorPlanPath ? String(input.floorPlanPath) : null;
+  const addressLine = String(input.addressLine ?? "").trim().replace(/\s+/g, " ").slice(0, 160);
+  const locality = String(input.locality ?? "").trim().replace(/\s+/g, " ").slice(0, 100);
 
   if (name.length < 2 || name.length > 80) return { error: "Please enter your name." };
   if (!/^[6-9]\d{9}$/.test(phone)) return { error: "Please enter a valid 10-digit mobile number." };
   if (area !== null && (!Number.isFinite(area) || area < 50 || area > 100000))
     return { error: "Carpet area should be in square feet (for example 1200), or leave it empty." };
+  if (!looksReal(addressLine, 5)) return { error: "Please enter the house / flat number and building or street of the property." };
+  if (!looksReal(locality, 3)) return { error: "Please enter the area or locality of the property, for example Gomti Nagar." };
+  // The PIN must be a real Indian PIN code (checked with India Post). If the
+  // service is down we still accept it, but mark it as not verified for the team.
+  const pin = await lookupPincode(String(input.pincode ?? ""));
+  if (pin.status === "missing") return { error: "This PIN code does not exist. Please check the 6-digit PIN of the property." };
   if (planPath && !PATH_RE.test(planPath)) return { error: "The floor plan upload did not work. Please try again." };
 
   const db = adminDb();
@@ -80,11 +106,18 @@ export async function submitDesignRequest(input: DesignRequestInput): Promise<{ 
       notes,
       floor_plan_path: planPath,
       floor_plan_name: planPath ? String(input.floorPlanName ?? "").slice(0, 120) || null : null,
+      address_line: addressLine,
+      locality,
+      city: pin.status === "found" ? pin.district : null,
+      state: pin.status === "found" ? pin.state : null,
+      pincode: pin.pin,
+      pin_verified: pin.status === "found",
     })
     .select("id")
     .single();
   if (error || !data) return { error: "Sorry, we could not save your request. Please call or WhatsApp us." };
 
-  after(() => notifyDesignRequest({ id: data.id, name, phone, area, type: propertyType, notes, hasPlan: !!planPath }));
+  const address = [addressLine, locality, pin.status === "found" ? `${pin.district}, ${pin.state}` : "", pin.pin].filter(Boolean).join(", ");
+  after(() => notifyDesignRequest({ id: data.id, name, phone, area, type: propertyType, notes, hasPlan: !!planPath, address }));
   return { ok: true };
 }
