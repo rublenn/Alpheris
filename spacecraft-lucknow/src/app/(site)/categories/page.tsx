@@ -6,7 +6,7 @@ import { Arrow } from "@/components/ui/Button";
 
 export const metadata: Metadata = {
   title: "All categories",
-  description: "Louvers, wall panels, laminates, UV marble sheets, plywood, doors and hardware at Space Craft Lucknow.",
+  description: "Louvers, wall panels, laminates, UV marble sheets, plywood, doors and hardware at PlyMall Lucknow.",
 };
 
 export default async function CategoriesPage() {

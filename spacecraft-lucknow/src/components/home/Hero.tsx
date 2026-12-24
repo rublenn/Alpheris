@@ -31,7 +31,7 @@ export function Hero() {
               <Button
                 variant="outline"
                 external
-                href={whatsappLink("Hello Space Craft, I would like to enquire about your materials.")}
+                href={whatsappLink("Hello PlyMall, I would like to enquire about your materials.")}
               >
                 WhatsApp us
               </Button>
@@ -70,7 +70,7 @@ export function Hero() {
                 variant="outline"
                 external
                 className="justify-center px-4"
-                href={whatsappLink("Hello Space Craft, I would like to enquire about your materials.")}
+                href={whatsappLink("Hello PlyMall, I would like to enquire about your materials.")}
               >
                 WhatsApp
               </Button>

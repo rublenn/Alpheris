@@ -13,7 +13,7 @@ export default async function BrandsPage() {
   return (
     <>
       <PageIntro crumbs={[{ label: "Brands" }]} eyebrow="Brands" title={<>Trusted names, <em>one roof.</em></>}>
-        The brands Space Craft stocks, and what we carry from each.
+        The brands PlyMall stocks, and what we carry from each.
       </PageIntro>
       <section className="shell py-16 lg:py-24">
         {brands.length === 0 ? (

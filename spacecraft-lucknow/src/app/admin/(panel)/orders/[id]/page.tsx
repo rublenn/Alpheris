@@ -55,7 +55,7 @@ export default async function AdminOrder({ params }: PageProps<"/admin/orders/[i
             <address className="mt-3 text-[14px] not-italic leading-relaxed text-muted">{order.address.map((l) => <span key={l} className="block">{l}</span>)}</address>
             {order.notes && <p className="mt-3 border-l-2 border-accent pl-3 text-[14px]">“{order.notes}”</p>}
             <a
-              href={`https://wa.me/91${order.customerPhone}?text=${encodeURIComponent(`Hello ${order.customerName.split(" ")[0]}, this is Space Craft Lucknow about your order ${order.orderNumber}.`)}`}
+              href={`https://wa.me/91${order.customerPhone}?text=${encodeURIComponent(`Hello ${order.customerName.split(" ")[0]}, this is PlyMall Lucknow about your order ${order.orderNumber}.`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-4 inline-block text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-deep"

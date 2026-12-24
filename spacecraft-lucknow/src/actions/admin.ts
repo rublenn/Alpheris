@@ -229,7 +229,7 @@ export async function deleteProject(fd: FormData) {
   redirect("/admin/projects");
 }
 
-/** Go back to the default photo for a fixed spot (e.g. a "Why Space Craft" block). */
+/** Go back to the default photo for a fixed spot (e.g. a "Why PlyMall" block). */
 export async function resetSiteImage(fd: FormData) {
   await requireAdmin();
   const db = adminDb();
@@ -238,7 +238,7 @@ export async function resetSiteImage(fd: FormData) {
   catalogChanged();
 }
 
-// ───────────── reviews & units-sold dial ─────────────
+// ───────────── reviews ─────────────
 
 export async function saveReview(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireAdmin();
@@ -288,7 +288,7 @@ export async function findGooglePlace(_prev: PlaceSearchState, fd: FormData): Pr
   await requireAdmin();
   if (!googleConfigured()) return { error: "The Google API key is not set up yet (GOOGLE_MAPS_API_KEY in Netlify)." };
   const q = text(fd, "q").slice(0, 120);
-  if (q.length < 3) return { error: "Type the shop name and area, e.g. Space Craft PlyMall Lucknow." };
+  if (q.length < 3) return { error: "Type the shop name and area, e.g. PlyMall Purvanchal Panels Lucknow." };
   try {
     const matches = await searchPlaces(q);
     return matches.length ? { matches } : { error: "No Google listing found. Try the exact name shown on Google Maps." };
@@ -320,25 +320,6 @@ export async function saveGooglePlace(_prev: FormState, fd: FormData): Promise<F
   updateTag(CATALOG_TAG);
   refresh();
   return { ok: id ? "Connected. Google reviews now show on the homepage." : "Disconnected. Google reviews are hidden." };
-}
-
-export async function saveCounter(_prev: FormState, fd: FormData): Promise<FormState> {
-  await requireAdmin();
-  const raw = text(fd, "value").replace(/[,\s]/g, "");
-  if (!/^\d{1,12}$/.test(raw)) return { error: "Enter the number of units as digits only, e.g. 42500." };
-  const { error } = await adminDb()
-    .from("site_counters")
-    .upsert({
-      key: "units-sold",
-      value: Number(raw),
-      label: text(fd, "label").slice(0, 60) || "Units sold till date",
-      note: text(fd, "note").slice(0, 120),
-      is_active: flag(fd, "is_active"),
-      updated_at: new Date().toISOString(),
-    });
-  if (error) return { error: dbError(error.message) };
-  catalogChanged();
-  return { ok: "Saved." };
 }
 
 // ───────────── star products ─────────────

@@ -74,7 +74,7 @@ export function TemplateButton() {
                 columns: [{ width: 30 }, { width: 30 }, { width: 4 }, { width: 24 }],
               },
             ],
-            "spacecraft-products-template.xlsx",
+            "plymall-products-template.xlsx",
           );
         })
       }
@@ -100,7 +100,7 @@ export function ExportButton({ filter, total }: { filter: ProductFilter; total: 
             const rows = await exportProducts(filter);
             if ("error" in rows) return setError(rows.error);
             const day = new Date().toISOString().slice(0, 10);
-            await save([{ sheet: "Products", data: [header(), ...toCells(rows)], columns: widths }], `spacecraft-products-${day}.xlsx`);
+            await save([{ sheet: "Products", data: [header(), ...toCells(rows)], columns: widths }], `plymall-products-${day}.xlsx`);
           })
         }
       >

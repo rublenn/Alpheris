@@ -22,7 +22,7 @@ export function Enquiry() {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const lines = [
-      "Hello Space Craft, I have an enquiry.",
+      "Hello PlyMall, I have an enquiry.",
       `Name: ${data.get("name")}`,
       `Interested in: ${data.get("interest")}`,
       data.get("message") ? `Details: ${data.get("message")}` : "",

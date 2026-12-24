@@ -41,7 +41,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/order/[number]
       <PageIntro eyebrow={paid ? "Thank you" : "Order"} title={paid ? <>Your order is <em>confirmed.</em></> : `Order ${order.orderNumber}`}>
         {paid ? (
           <>
-            Thank you, {order.customerName.split(" ")[0]}. We have received your payment. The Space Craft team will call you on{" "}
+            Thank you, {order.customerName.split(" ")[0]}. We have received your payment. The PlyMall team will call you on{" "}
             {order.customerPhone} to arrange delivery. Save this page, or track the order any time at{" "}
             <Link href="/track" className="text-accent-deep underline">/track</Link> with order number <strong className="text-ink">{order.orderNumber}</strong>.
           </>

@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { Header } from "@/components/layout/Header";
 import { getNavMenu } from "@/lib/shop";
 import { MotionProvider } from "@/components/layout/MotionProvider";
@@ -23,7 +23,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         <MotionProvider>
           <Header menu={menu} />
           <main id="main" className="relative z-10 flex-1">
-            {children}
+            <ViewTransition name="page">{children}</ViewTransition>
           </main>
           <Footer />
           <Marquee />

@@ -14,7 +14,7 @@ export function GooglePlacePicker({ current }: { current: string }) {
       <form action={search} className="flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1 basis-64">
           <label htmlFor="g-q" className={labelClass}>Find your shop on Google</label>
-          <input id="g-q" name="q" required minLength={3} maxLength={120} placeholder="Space Craft PlyMall, Lucknow" className={inputClass} />
+          <input id="g-q" name="q" required minLength={3} maxLength={120} placeholder="PlyMall Purvanchal Panels, Lucknow" className={inputClass} />
         </div>
         <button disabled={busy} className="h-11 bg-ink px-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white disabled:opacity-50">
           {busy ? "Searching…" : "Search"}

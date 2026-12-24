@@ -53,7 +53,7 @@ export async function notifyNewOrder(orderId: string) {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: process.env.ORDER_ALERT_FROM || "Space Craft Orders <onboarding@resend.dev>",
+        from: process.env.ORDER_ALERT_FROM || "PlyMall Orders <onboarding@resend.dev>",
         to,
         subject: `🛒 New order ${order.orderNumber}, ${formatINR(order.totalPaise)}`,
         text,
@@ -156,7 +156,7 @@ async function emailDesignRequest(r: DesignRequestAlert) {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: process.env.ORDER_ALERT_FROM || "Space Craft Orders <onboarding@resend.dev>",
+        from: process.env.ORDER_ALERT_FROM || "PlyMall Orders <onboarding@resend.dev>",
         to,
         subject: `🏠 Free 3D design request, ${r.name}`,
         text,

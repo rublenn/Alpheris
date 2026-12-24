@@ -17,7 +17,7 @@ const links = [
   { href: "/admin/projects", label: "Projects (proof of work)" },
   { href: "/admin/catalogues", label: "Catalogues" },
   { href: "/admin/homepage-photos", label: "Homepage photos" },
-  { href: "/admin/reviews", label: "Reviews & units sold" },
+  { href: "/admin/reviews", label: "Reviews" },
 ];
 
 /** Highlights the current section (reads the URL, so it streams in). */

@@ -9,7 +9,7 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
     <div className="lg:flex">
       <aside className="border-b border-line bg-white lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between px-5 py-5 lg:block">
-          <Link href="/admin" className="display text-[1.6rem]">Space Craft</Link>
+          <Link href="/admin" className="display text-[1.6rem]">PlyMall</Link>
           <p className="hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-deep lg:mt-1 lg:block">Admin panel</p>
           <form action={logoutAction} className="lg:hidden">
             <button className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted hover:text-ink">Log out</button>

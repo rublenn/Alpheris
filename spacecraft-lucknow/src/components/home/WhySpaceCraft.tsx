@@ -9,7 +9,7 @@ import { useTouchReveal } from "@/components/ui/useTouchReveal";
 const ease = [0.22, 1, 0.36, 1] as const;
 
 /**
- * The four headline reasons come from the existing Space Craft website.
+ * The four headline reasons come from the business's earlier website.
  * The "points" under each are DRAFT COPY to show how the section opens up,
  * replace them with the real details.
  */
@@ -56,7 +56,7 @@ export function WhySpaceCraft({ photos = [] }: { photos?: (string | null)[] }) {
     <section id="why" className="relative overflow-hidden bg-beige/85 py-24 lg:py-36">
       <div aria-hidden="true" className="blueprint absolute inset-0 opacity-70" />
       <div className="shell relative">
-        <SectionHeader eyebrow="Why Space Craft" title="The right choice, *made simple.*">
+        <SectionHeader eyebrow="Why PlyMall" title="The right choice, *made simple.*">
           Hover or tap a reason to open it up.
         </SectionHeader>
 

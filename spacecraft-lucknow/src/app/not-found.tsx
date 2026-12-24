@@ -8,7 +8,7 @@ export default function GlobalNotFound() {
         <p className="eyebrow">404</p>
         <h1 className="display mt-4 text-[clamp(2.4rem,6vw,4.5rem)]">This page is <em>not here.</em></h1>
         <Link href="/" className="mt-8 inline-block text-[12px] font-semibold uppercase tracking-[0.2em] text-accent-deep">
-          Back to Space Craft →
+          Back to PlyMall →
         </Link>
       </div>
     </main>

@@ -53,7 +53,7 @@ export function Footer() {
             </p>
             <p>
               <a
-                href={whatsappLink("Hello Space Craft, I would like to enquire about your materials.")}
+                href={whatsappLink("Hello PlyMall, I would like to enquire about your materials.")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-accent-deep underline-offset-4 hover:underline"
@@ -68,7 +68,7 @@ export function Footer() {
       {/* Oversized wordmark as a closing visual. */}
       <div aria-hidden="true" className="overflow-hidden border-t border-line">
         <p className="display plain select-none whitespace-nowrap text-center text-[19vw] leading-[0.85] text-beige">
-          Space Craft
+          PlyMall
         </p>
       </div>
 
