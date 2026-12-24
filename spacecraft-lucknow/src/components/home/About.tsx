@@ -18,8 +18,8 @@ export function About({ logoUrl }: { logoUrl?: string | null }) {
           <div data-parallax="6" className="absolute inset-0 overflow-hidden rounded-[28px] bg-[#1d1e22] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.45)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={logoUrl || "/brand/spacecraft-logo.jpg"}
-              alt="Space Craft Interiors logo"
+              src={logoUrl || "/brand/plymall-logo.webp"}
+              alt="PlyMall logo"
               loading="lazy"
               className="h-full w-full object-contain"
             />
@@ -30,7 +30,7 @@ export function About({ logoUrl }: { logoUrl?: string | null }) {
         <div className="lg:col-span-6 lg:col-start-7">
           <Reveal>
             <p className="eyebrow flex items-center gap-4">
-              About Space Craft
+              About PlyMall
             </p>
           </Reveal>
           <RevealHeading
@@ -39,7 +39,7 @@ export function About({ logoUrl }: { logoUrl?: string | null }) {
           />
           <Reveal delay={0.1}>
             <p className="mt-7 max-w-xl text-[16px] leading-relaxed text-muted">
-              Space Craft is an interior and interior-products company based in Lucknow, working
+              PlyMall is an interior-materials store in Lucknow by Purvanchal Panels, working
               with residential, commercial and retail spaces. We serve individual homeowners and
               trade customers alike, helping each one find materials that are stylish, functional
               and sensibly priced.

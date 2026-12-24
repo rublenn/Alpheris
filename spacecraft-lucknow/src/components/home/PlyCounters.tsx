@@ -5,11 +5,9 @@ import { useRouter } from "next/navigation";
 import "./ply-counters.css";
 
 /*
- * "Building trust, layer by layer": reviews and units sold as two plywood
- * stacks. Each sheet stands for a fixed, real number of reviews or units, and
- * the plate under the stack says how many. Both stacks share one height scale
- * (logarithmic, so a big gap stays obvious without squashing the smaller stack
- * to nothing). The counts themselves are always shown as plain numbers.
+ * "Building trust, layer by layer": customer reviews as a plywood stack.
+ * Each sheet stands for a fixed, real number of reviews, and the plate under
+ * the stack says how many. The count itself is always shown as a plain number.
  */
 
 const MAX_SHEETS = 12;
@@ -60,12 +58,12 @@ function tween(el: HTMLElement | null, from: number, to: number, ms: number) {
 type Phase = "static" | "primed" | "intro" | "live";
 
 type Metric = {
-  id: "reviews" | "units";
+  id: "reviews";
   label: string;
   value: number;
   one: string;
   many: string;
-  tone: "maple" | "walnut";
+  tone: "maple";
   sub?: React.ReactNode;
   empty?: string;
 };
@@ -115,7 +113,7 @@ function Stack({ m, sheets, per, phase, sinceLast }: { m: Metric; sheets: number
     if (m.value > before.value) {
       const added = m.value - before.value;
       const id = requestAnimationFrame(() => {
-        announce(`+${fmt(added)} ${m.id === "reviews" ? word(added) : "sold"}`);
+        announce(`+${fmt(added)} ${word(added)}`);
         // a whole new sheet, or (when it only tops up the current sheet) the top sheet settling again
         setFresh(sheets > before.sheets ? before.sheets : Math.max(0, sheets - 1));
         setTap((t) => t + 1);
@@ -160,7 +158,7 @@ function Stack({ m, sheets, per, phase, sinceLast }: { m: Metric; sheets: number
   const range = (i: number) => {
     const lo = i * per + 1;
     const hi = Math.min(m.value, (i + 1) * per);
-    return lo === hi ? `${m.id === "reviews" ? "Review" : "Unit"} ${fmt(lo)}` : `${fmt(lo)}–${fmt(hi)} ${m.many}`;
+    return lo === hi ? `Review ${fmt(lo)}` : `${fmt(lo)}–${fmt(hi)} ${m.many}`;
   };
 
   return (
@@ -230,40 +228,34 @@ function Stars({ rating }: { rating: number }) {
   );
 }
 
-/** Reviews (left) and units sold (right) as two plywood stacks, side by side. */
-export function PlyCounters({ reviews, average, units }: { reviews: number; average: number; units: { value: number; label: string; note: string } | null }) {
+/** Customer reviews as a plywood stack: each sheet stands for a real number of reviews. */
+export function PlyCounters({ reviews, average }: { reviews: number; average: number }) {
   const root = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>("static");
-  const [since, setSince] = useState({ reviews: 0, units: 0 });
+  const [since, setSince] = useState(0);
   const router = useRouter();
 
-  const metrics: Metric[] = [
-    {
-      id: "reviews",
-      label: "Customer Reviews",
-      value: reviews,
-      one: "review",
-      many: "reviews",
-      tone: "maple",
-      empty: "First review = first sheet",
-      sub:
-        reviews > 0 ? (
-          <span className="inline-flex items-center gap-1.5">
-            <Stars rating={average} />
-            <span>
-              <b className="font-semibold text-ink">{average.toFixed(1)}</b> / 5
-            </span>
+  const metric: Metric = {
+    id: "reviews",
+    label: "Customer Reviews",
+    value: reviews,
+    one: "review",
+    many: "reviews",
+    tone: "maple",
+    empty: "First review = first sheet",
+    sub:
+      reviews > 0 ? (
+        <span className="inline-flex items-center gap-1.5">
+          <Stars rating={average} />
+          <span>
+            <b className="font-semibold text-ink">{average.toFixed(1)}</b> / 5
           </span>
-        ) : (
-          "No reviews yet"
-        ),
-    },
-  ];
-  if (units)
-    metrics.push({ id: "units", label: units.label || "Units Sold", value: units.value, one: "unit", many: "units", tone: "walnut", sub: units.note || "Shop and website together" });
-
-  const max = Math.max(...metrics.map((m) => m.value));
-  const laid = metrics.map((m) => layout(m.value, max));
+        </span>
+      ) : (
+        "No reviews yet"
+      ),
+  };
+  const laid = layout(reviews, reviews);
 
   // Intro: prepare off-screen, play once when the section comes into view.
   useEffect(() => {
@@ -302,19 +294,19 @@ export function PlyCounters({ reviews, average, units }: { reviews: number; aver
   const compared = useRef(false);
   useEffect(() => {
     if (phase !== "live") return;
-    const now = { reviews, units: units?.value ?? 0 };
+    const now = { reviews };
     try {
-      const seen = JSON.parse(localStorage.getItem(SEEN_KEY) || "null") as typeof now | null;
+      const seen = JSON.parse(localStorage.getItem(SEEN_KEY) || "null") as { reviews?: number } | null;
       if (seen && !compared.current) {
-        const d = { reviews: Math.max(0, now.reviews - (seen.reviews || 0)), units: Math.max(0, now.units - (seen.units || 0)) };
-        if (d.reviews || d.units) requestAnimationFrame(() => setSince(d));
+        const d = Math.max(0, reviews - (seen.reviews || 0));
+        if (d) requestAnimationFrame(() => setSince(d));
       }
       compared.current = true;
       localStorage.setItem(SEEN_KEY, JSON.stringify(now));
     } catch {
       /* storage blocked: nothing to compare */
     }
-  }, [phase, reviews, units?.value]);
+  }, [phase, reviews]);
 
   // No live feed: when someone comes back to the tab after a while, quietly fetch fresh numbers.
   useEffect(() => {
@@ -330,31 +322,9 @@ export function PlyCounters({ reviews, average, units }: { reviews: number; aver
     return () => document.removeEventListener("visibilitychange", onVis);
   }, [router]);
 
-  const u = units?.value ?? 0;
-  const ratio = reviews > 0 && u > reviews ? u / reviews : 0;
-
   return (
-    <div ref={root}>
-      <div className={`grid gap-3 sm:gap-5 ${metrics.length > 1 ? "grid-cols-2" : "max-w-sm grid-cols-1"}`}>
-        {metrics.map((m, i) => (
-          <Stack key={m.id} m={m} sheets={laid[i].sheets} per={laid[i].per} phase={phase} sinceLast={since[m.id]} />
-        ))}
-      </div>
-
-      {ratio >= 1.5 && (
-        <div className="mx-auto mt-6 max-w-md text-center">
-          <p className="text-[13px] text-muted">
-            Units sold is <b className="font-semibold text-ink">{ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}×</b> reviews — and both keep growing.
-          </p>
-          <div className={`ply-ratioBar mt-2.5`} role="img" aria-label={`${fmt(reviews)} reviews compared with ${fmt(u)} units sold`}>
-            <span style={{ width: `${(reviews / u) * 100}%` }} />
-          </div>
-          <div className="mt-1.5 flex justify-between text-[11px] text-muted">
-            <span>{fmt(reviews)} reviews</span>
-            <span>{fmt(u)} units</span>
-          </div>
-        </div>
-      )}
+    <div ref={root} className="mx-auto max-w-sm">
+      <Stack m={metric} sheets={laid.sheets} per={laid.per} phase={phase} sinceLast={since} />
     </div>
   );
 }

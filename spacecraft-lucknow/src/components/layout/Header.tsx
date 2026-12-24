@@ -82,7 +82,7 @@ export function Header({ menu }: { menu: NavMenu }) {
         animate={{ y: hidden && !open ? "-100%" : 0 }}
         transition={{ duration: 0.5, ease }}
         className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-500 ${
-          scrolled && !open ? "border-line bg-ivory/95" : "border-transparent"
+          scrolled && !open ? "border-line/80 bg-ivory/80 shadow-[0_10px_30px_-24px_rgba(7,7,8,0.35)] backdrop-blur-md backdrop-saturate-150" : "border-transparent"
         }`}
       >
         <div className="shell flex h-[72px] items-center justify-between">

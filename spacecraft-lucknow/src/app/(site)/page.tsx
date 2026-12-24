@@ -9,7 +9,7 @@ import { About } from "@/components/home/About";
 import { Location } from "@/components/home/Location";
 import { Enquiry } from "@/components/home/Enquiry";
 import { site } from "@/lib/site";
-import { getCatalog, getProjects, getReviewsAndCounter, getSiteImages } from "@/lib/shop";
+import { getCatalog, getProjects, getReviews, getSiteImages } from "@/lib/shop";
 import { getGoogleListing } from "@/lib/google-reviews";
 import { coverImage } from "@/lib/shop-types";
 import type { Category, Swatch } from "@/lib/catalog";
@@ -40,9 +40,9 @@ const jsonLd = {
 };
 
 export default async function HomePage() {
-  const [catalog, projects, siteImages, social, google] = await Promise.all([getCatalog(), getProjects(), getSiteImages(), getReviewsAndCounter(), getGoogleListing()]);
+  const [catalog, projects, siteImages, social, google] = await Promise.all([getCatalog(), getProjects(), getSiteImages(), getReviews(), getGoogleListing()]);
 
-  // "Why Space Craft" block photos: uploaded in admin, else one of our own category photos.
+  // "Why PlyMall" block photos: uploaded in admin, else one of our own category photos.
   const whyFallback = ["wall-panels", "laminates", "charcoal-panels", "louvers"];
   const whyPhotos = whyFallback.map(
     (slug, i) => siteImages[`why-${i + 1}`] ?? catalog.categories.find((c) => c.slug === slug)?.imageUrl ?? null,
@@ -98,7 +98,7 @@ export default async function HomePage() {
       <Brands brands={brands} />
       <Products />
       <WhySpaceCraft photos={whyPhotos} />
-      <Reviews reviews={social.reviews} stats={social.stats} counter={social.counter} google={google} />
+      <Reviews reviews={social.reviews} stats={social.stats} google={google} />
       <Work projects={projects} />
       <About logoUrl={siteImages["about-logo"]} />
       <Location />

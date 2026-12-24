@@ -224,7 +224,7 @@ export function CheckoutForm({ deliveryPaise, paymentsEnabled }: { deliveryPaise
               </p>
               <a
                 href={whatsappLink(
-                  `Hello Space Craft, I would like to order:\n${lines
+                  `Hello PlyMall, I would like to order:\n${lines
                     .map((l) => `• ${l.productName} (${l.variantLabel}, SKU ${l.sku}) × ${l.quantity}`)
                     .join("\n")}`,
                 )}

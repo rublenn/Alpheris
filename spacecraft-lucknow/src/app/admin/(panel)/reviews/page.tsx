@@ -1,12 +1,12 @@
 import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/supabase";
-import { deleteReview, saveCounter, saveReview, saveReviewSettings } from "@/actions/admin";
+import { deleteReview, saveReview, saveReviewSettings } from "@/actions/admin";
 import { ActionButton, AdminForm } from "@/components/admin/AdminForm";
 import { AdminHeader, Check, Field, Pill, card, inputClass, labelClass } from "@/components/admin/ui";
 import { GooglePlacePicker } from "@/components/admin/GooglePlacePicker";
 import { PLACE_SETTING, getGoogleListing, googleConfigured } from "@/lib/google-reviews";
 
-export const metadata = { title: "Reviews & units sold" };
+export const metadata = { title: "Reviews" };
 
 type Review = {
   id: string;
@@ -47,13 +47,12 @@ function ReviewFields({ r, prefix }: { r?: Review; prefix: string }) {
   );
 }
 
-/** Homepage reviews and the "units sold till date" dial. */
+/** Homepage reviews and the Google reviews connection. */
 export default async function AdminReviews() {
   await requireAdmin();
   const db = adminDb();
-  const [{ data: reviews }, { data: counter }, { data: setting }, { data: place }] = await Promise.all([
+  const [{ data: reviews }, { data: setting }, { data: place }] = await Promise.all([
     db.from("site_reviews").select("*").order("sort_order").order("created_at", { ascending: false }),
-    db.from("site_counters").select("*").eq("key", "units-sold").maybeSingle(),
     db.from("site_settings").select("value").eq("key", "reviews-auto-publish").maybeSingle(),
     db.from("site_settings").select("value").eq("key", PLACE_SETTING).maybeSingle(),
   ]);
@@ -66,24 +65,11 @@ export default async function AdminReviews() {
 
   return (
     <>
-      <AdminHeader title="Reviews & units sold" />
+      <AdminHeader title="Reviews" />
       <p className="mb-6 max-w-2xl text-[14px] text-muted">
         These show in the &ldquo;Customer reviews&rdquo; section of the homepage. Customers can also write their own review from the homepage. Add genuine reviews only
-        (for example copied from Google or written by a customer, with their permission), and a true number of units sold.
+        (for example copied from Google or written by a customer, with their permission).
       </p>
-
-      <section className={`${card} mb-8`}>
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Units sold till date (plywood stack)</h2>
-        <p className="mt-2 text-[13px] text-muted">Shop and website together. Shown as a plywood stack next to the reviews stack on the homepage.</p>
-        <AdminForm action={saveCounter} className="mt-4">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field idPrefix="c-" label="Units sold" name="value" inputMode="numeric" required defaultValue={counter?.value ?? 0} placeholder="42500" />
-            <Field idPrefix="c-" label="Heading" name="label" defaultValue={counter?.label ?? "Units sold till date"} />
-            <Field idPrefix="c-" label="Small line under it (optional)" name="note" defaultValue={counter?.note} placeholder="Sheets, panels and fittings since 2015" />
-          </div>
-          <div className="mt-4"><Check label="Show units sold on the website" name="is_active" defaultChecked={counter?.is_active ?? false} /></div>
-        </AdminForm>
-      </section>
 
       <section className={`${card} mb-8`}>
         <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Google reviews</h2>

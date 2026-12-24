@@ -8,7 +8,7 @@ import { site } from "@/lib/site";
 
 /**
  * "Find us", a map that flies in as you scroll:
- * Lucknow → Phoenix Palassio → the Space Craft location.
+ * Lucknow → Phoenix Palassio → the PlyMall store.
  *
  * It shows real satellite imagery (Esri World Imagery) drawn with the
  * open-source MapLibre library, with place names layered on top.

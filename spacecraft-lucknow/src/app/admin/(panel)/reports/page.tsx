@@ -139,7 +139,7 @@ export default async function Reports({ searchParams }: PageProps<"/admin/report
   return (
     <>
       <AdminHeader title="Sales reports">
-        <ReportDownload tables={tables} name={`spacecraft-sales-${from || "start"}-to-${to || "today"}.xlsx`} />
+        <ReportDownload tables={tables} name={`plymall-sales-${from || "start"}-to-${to || "today"}.xlsx`} />
       </AdminHeader>
 
       <div className="mb-4 flex flex-wrap gap-2">

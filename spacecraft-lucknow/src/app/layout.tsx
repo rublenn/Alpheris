@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
     default: `${site.storeLine} | ${site.tagline}`,
-    template: `%s | ${site.storeName} by ${site.fullName}`,
+    template: `%s | ${site.fullName}`,
   },
   description: site.description,
   openGraph: {
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f4f5f7",
+  themeColor: "#f6f7f8",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 
 export const metadata: Metadata = {
   title: "Interior services",
-  description: "Modular kitchens, wall to wall interiors, modular furniture, complete home interiors, retail and salon interiors in Lucknow by Space Craft.",
+  description: "Modular kitchens, wall to wall interiors, modular furniture, complete home interiors, retail and salon interiors in Lucknow by PlyMall.",
 };
 
 export default async function ServicesPage() {
@@ -15,7 +15,7 @@ export default async function ServicesPage() {
   return (
     <>
       <PageIntro crumbs={[{ label: "Services" }]} eyebrow="Services" title={<>Interiors, <em>start to finish.</em></>}>
-        Besides supplying materials, the Space Craft team plans and builds interiors in {site.city}. Tell us about your space,
+        Besides supplying materials, the PlyMall team plans and builds interiors in {site.city}. Tell us about your space,
         we will talk through the options and give you a quote.
       </PageIntro>
 
@@ -43,7 +43,7 @@ export default async function ServicesPage() {
                   ))}
                 </ul>
                 <div className="mt-7 flex flex-wrap gap-3">
-                  <Button href={whatsappLink(`Hello Space Craft, I would like to discuss ${s.name.toLowerCase()} work.`)} external>
+                  <Button href={whatsappLink(`Hello PlyMall, I would like to discuss ${s.name.toLowerCase()} work.`)} external>
                     Enquire on WhatsApp
                   </Button>
                   <Button href={site.phoneHref} variant="outline" external>

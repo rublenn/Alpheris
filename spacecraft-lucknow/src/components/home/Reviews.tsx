@@ -1,4 +1,4 @@
-import type { ReviewStats, SiteCounter, SiteReview } from "@/lib/shop";
+import type { ReviewStats, SiteReview } from "@/lib/shop";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Reveal } from "@/components/ui/Reveal";
 import { PlyCounters } from "./PlyCounters";
@@ -20,17 +20,17 @@ function Stars({ rating, size = 15 }: { rating: number; size?: number }) {
 
 const when = (d: string | null) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" }) : "");
 
-/** "Building trust, layer by layer": review and units-sold plywood stacks, review cards, and a form for customers to add their own review. */
-export function Reviews({ reviews, stats, counter, google = null }: { reviews: SiteReview[]; stats: ReviewStats; counter: SiteCounter | null; google?: GoogleListing | null }) {
+/** "Building trust, layer by layer": the reviews plywood stack, Google reviews, review cards, and a form for customers to add their own review. */
+export function Reviews({ reviews, stats, google = null }: { reviews: SiteReview[]; stats: ReviewStats; google?: GoogleListing | null }) {
   return (
     <section id="reviews" className="relative py-24 lg:py-32">
       <div className="shell">
-        <SectionHeader eyebrow="Building trust, layer by layer" title="Every review. *Every sale.* Built strong.">
-          {stats.count > 0 ? "Every sheet in a stack stands for a real number of reviews or units sold — the brass plate says how many." : "Bought from us? Tell others how it went."}
+        <SectionHeader eyebrow="Building trust, layer by layer" title="What our *customers* say.">
+          {stats.count > 0 ? "Every sheet in the stack stands for real customer reviews — the brass plate says how many." : "Bought from us? Tell others how it went."}
         </SectionHeader>
 
         <Reveal className="mt-12">
-          <PlyCounters reviews={stats.count} average={stats.average} units={counter} />
+          <PlyCounters reviews={stats.count} average={stats.average} />
         </Reveal>
 
         {google && <GoogleReviews listing={google} />}

@@ -190,7 +190,7 @@ export function AddToCart({
       <AddedToCart info={popup} onClose={closePopup} />
 
       <a
-        href={whatsappLink(`Hello Space Craft, I would like to enquire about: ${productName} (${variant.label}, SKU ${variant.sku}).`)}
+        href={whatsappLink(`Hello PlyMall, I would like to enquire about: ${productName} (${variant.label}, SKU ${variant.sku}).`)}
         target="_blank"
         rel="noopener noreferrer"
         className="mt-6 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink hover:text-accent-deep"

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 
 export const metadata: Metadata = {
   title: "Catalogue",
-  description: "Download Space Craft product catalogues: laminates, wall panels, louvers, plywood and more.",
+  description: "Download PlyMall product catalogues: laminates, wall panels, louvers, plywood and more.",
 };
 
 export default async function CataloguePage() {
@@ -64,7 +64,7 @@ export default async function CataloguePage() {
           <EmptyState title="Catalogues coming soon">
             Our catalogues are being added. Until then, message us on WhatsApp and we will send you the designs.
             <div className="mt-6 flex justify-center">
-              <Button href={whatsappLink("Hello Space Craft, please send me your catalogue.")} external>
+              <Button href={whatsappLink("Hello PlyMall, please send me your catalogue.")} external>
                 Ask on WhatsApp
               </Button>
             </div>

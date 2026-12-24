@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * SPACE CRAFT DESIGN SYSTEM — "Silver & White".
+ * PLYMALL DESIGN SYSTEM — "Silver & White".
  * Change a colour here and it updates across the whole site.
  * Names: "ivory" = page background, "white" = cards, "beige" = alternate
  * section band, "ink" = main text, "accent" = silver lines and details,
@@ -16,6 +16,9 @@
   --color-ink: #070708;
   --color-muted: #3d4247;
   --color-line: #e1e4e8;
+  /* Champagne gold from the PlyMall logo, used sparingly for accents. */
+  --color-gold: #b48a4c;
+  --color-gold-light: #e6c88f;
 
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-instrument), ui-serif, Georgia, serif;
@@ -52,6 +55,16 @@ body {
   background: var(--color-ivory);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Page changes fade softly instead of jumping (browsers without support just switch). */
+::view-transition-old(page),
+::view-transition-new(page) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 ::selection {
@@ -90,16 +103,23 @@ body {
 
 /* ── Premium silver finish ── */
 @layer components {
-  /* Polished-silver italic accent words in headings. */
+  /* Accent words in headings: deep champagne gold, matching the logo. */
   .metal-text {
-    background: linear-gradient(100deg, #000 0%, #2b2e33 30%, #6a7078 46%, #1a1c1f 58%, #000 100%);
+    background: linear-gradient(100deg, #6f5226 0%, #a07a3f 32%, #d2ad6c 48%, #8d6a34 62%, #5e4520 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
-  /* Brushed-silver hairline (eyebrow rules, dividers). */
+  /* Fine gold hairline (eyebrow rules, dividers). */
   .metal-line {
-    background: linear-gradient(90deg, #8c939b, #e4e7ea 45%, #a7adb4 70%, #d9dce0);
+    background: linear-gradient(90deg, transparent, #b48a4c 20%, #e6c88f 50%, #b48a4c 80%, transparent);
+  }
+  /* Gold wordmark text, as in the logo. */
+  .gold-text {
+    background: linear-gradient(180deg, #e9cd94 0%, #c49a57 45%, #93702f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
   /* Jet, glossy black for big headings: deep black with a soft sheen across the letters. */
   .display:not(.plain),
@@ -113,10 +133,10 @@ body {
   .btn-graphite {
     background: linear-gradient(180deg, #2b2f34 0%, #121417 100%);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      inset 0 1px 0 rgb(230 200 143 / 0.28),
       0 10px 24px -12px rgb(21 23 26 / 0.55);
   }
-  /* Card that sits on the page like a polished panel. */
+  /* Card that sits on the page like a polished panel; lifts gently on hover. */
   .panel {
     background: #ffffff;
     border: 1px solid var(--color-line);
@@ -124,6 +144,19 @@ body {
       0 1px 0 rgb(255 255 255) inset,
       0 1px 2px rgb(21 23 26 / 0.04),
       0 24px 50px -28px rgb(21 23 26 / 0.28);
+    transition:
+      box-shadow 0.6s var(--ease-luxe),
+      transform 0.6s var(--ease-luxe),
+      border-color 0.6s var(--ease-luxe);
+  }
+  a.panel:hover,
+  .panel.lift:hover {
+    transform: translateY(-3px);
+    border-color: rgb(180 138 76 / 0.35);
+    box-shadow:
+      0 1px 0 rgb(255 255 255) inset,
+      0 2px 4px rgb(21 23 26 / 0.05),
+      0 34px 60px -30px rgb(21 23 26 / 0.34);
   }
   /* Soft studio light used behind the hero. */
   .studio {

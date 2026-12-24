@@ -1,22 +1,22 @@
 /**
- * Business details for Space Craft Lucknow.
+ * Business details for PlyMall Lucknow.
  *
  * Legal name, GSTIN and address were confirmed by the business (Nov 2026).
  * Phone, email, hours and map were taken from the existing public website.
  * Change a value here and it updates everywhere on the site.
  */
 export const site = {
-  name: "Space Craft",
+  name: "PlyMall",
   city: "Lucknow",
-  fullName: "Space Craft Lucknow",
+  fullName: "PlyMall Lucknow",
   /** The public web address (used for Google, sitemaps and links in emails). */
   url: "https://www.plymall.in",
-  /** Name of the online store (the website), run by Space Craft. */
+  /** Name of the online store (the website). */
   storeName: "PlyMall",
-  storeLine: "PlyMall, a store by Space Craft Lucknow",
+  storeLine: "PlyMall Lucknow",
   tagline: "Interior & architectural materials",
   description:
-    "Space Craft Lucknow supplies interior and architectural materials: louvers, wall panels, laminates, UV marble sheets, plywood, doors and hardware, for homes and commercial spaces across Lucknow and nearby areas.",
+    "PlyMall Lucknow supplies interior and architectural materials: louvers, wall panels, laminates, UV marble sheets, plywood, doors and hardware, for homes and commercial spaces across Lucknow and nearby areas.",
   phoneDisplay: "+91 88822 26272",
   phoneHref: "tel:+918882226272",
   whatsappNumber: "918882226272",
@@ -33,7 +33,7 @@ export const site = {
   deliveryPartner: "Porter",
   /** Where the "Find us" map flies to. Coordinates are [longitude, latitude]. */
   location: {
-    label: "Space Craft Interior",
+    label: "PlyMall",
     premises: "at Purvanchal Panels",
     coordinates: [80.9885701, 26.7977664] as [number, number],
     mapsUrl: "https://maps.app.goo.gl/8TUf4sxhn7jmthuGA",
