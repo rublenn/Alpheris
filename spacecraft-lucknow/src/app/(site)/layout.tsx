@@ -6,6 +6,7 @@ import { Marquee } from "@/components/home/Marquee";
 import { Footer } from "@/components/layout/Footer";
 import { CartProvider } from "@/components/shop/CartProvider";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { SocialButtons } from "@/components/layout/SocialButtons";
 import { SiteDesignOffer } from "@/components/home/DesignOffer";
 
 /** The public website: header, footer, cart. (The admin panel has its own layout.) */
@@ -28,6 +29,9 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
           <Footer />
           <Marquee />
           <WhatsAppButton />
+          <Suspense fallback={null}>
+            <SocialButtons />
+          </Suspense>
           <Suspense fallback={null}>
             <SiteDesignOffer />
           </Suspense>

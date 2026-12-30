@@ -368,3 +368,19 @@ export async function getReviews(): Promise<{ reviews: SiteReview[]; stats: Revi
     reviews: (reviews ?? []).map((r) => ({ id: r.id, name: r.name, place: r.place, rating: r.rating, body: r.body, source: r.source, date: r.review_date })),
   };
 }
+
+export const SOCIAL_KEYS = { facebook: "social-facebook", instagram: "social-instagram" } as const;
+export type SocialLinks = { facebook: string | null; instagram: string | null };
+
+/** The shop's Facebook and Instagram page links, set in admin → Homepage photos. Empty = button hidden. */
+export async function getSocialLinks(): Promise<SocialLinks> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+
+  if (!isDbConfigured()) return { facebook: null, instagram: null };
+  const { data, error } = await adminDb().from("site_settings").select("key, value").in("key", Object.values(SOCIAL_KEYS));
+  if (error) console.error(`Could not load social links: ${error.message}`);
+  const get = (k: string) => (data ?? []).find((r) => r.key === k)?.value || null;
+  return { facebook: get(SOCIAL_KEYS.facebook), instagram: get(SOCIAL_KEYS.instagram) };
+}

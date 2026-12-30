@@ -1,9 +1,10 @@
 import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/supabase";
-import { resetSiteImage } from "@/actions/admin";
-import { ActionButton } from "@/components/admin/AdminForm";
+import { resetSiteImage, saveSocialLinks } from "@/actions/admin";
+import { ActionButton, AdminForm } from "@/components/admin/AdminForm";
+import { SOCIAL_KEYS } from "@/lib/shop";
 import { ImageUploader } from "@/components/admin/ImageUploader";
-import { AdminHeader, card } from "@/components/admin/ui";
+import { AdminHeader, Field, card } from "@/components/admin/ui";
 
 export const metadata = { title: "Homepage photos" };
 
@@ -20,10 +21,22 @@ export default async function AdminHomepagePhotos() {
   await requireAdmin();
   const { data } = await adminDb().from("site_images").select("key, image_url");
   const current = Object.fromEntries((data ?? []).map((r) => [r.key, r.image_url as string]));
+  const { data: social } = await adminDb().from("site_settings").select("key, value").in("key", Object.values(SOCIAL_KEYS));
+  const link = (k: string) => social?.find((r) => r.key === k)?.value ?? "";
 
   return (
     <>
       <AdminHeader title="Homepage photos" />
+      <section className={`${card} mb-8 max-w-2xl`}>
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Facebook &amp; Instagram buttons</h2>
+        <p className="mt-2 text-[13px] text-muted">
+          Paste your page links. Round Facebook and Instagram buttons then show above the WhatsApp button on every page. Leave a box empty to hide that button.
+        </p>
+        <AdminForm action={saveSocialLinks} className="mt-4">
+          <Field label="Facebook page link" name="facebook" defaultValue={link(SOCIAL_KEYS.facebook)} placeholder="https://www.facebook.com/yourpage" />
+          <Field label="Instagram page link" name="instagram" defaultValue={link(SOCIAL_KEYS.instagram)} placeholder="https://www.instagram.com/yourpage" />
+        </AdminForm>
+      </section>
       <p className="mb-6 max-w-2xl text-[14px] text-muted">
         Background photos for the four &ldquo;Why PlyMall&rdquo; blocks, and the logo shown in the &ldquo;About PlyMall&rdquo; section. Until you upload one, the default is used. Use
         only photos you own or free-licence photos (for example from Unsplash or Pexels).
