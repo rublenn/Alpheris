@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { requireAdmin, signInAdmin, signOutAdmin } from "@/lib/admin-auth";
 import { adminDb, publicDb, PRODUCT_IMAGE_BUCKET } from "@/lib/supabase";
-import { CATALOG_TAG } from "@/lib/shop";
+import { CATALOG_TAG, SOCIAL_KEYS } from "@/lib/shop";
 import { GOOGLE_TAG, PLACE_SETTING, googleConfigured, previewListing, searchPlaces, type PlaceMatch } from "@/lib/google-reviews";
 import { rupeesToPaise } from "@/lib/money";
 import { ORDER_STATUSES } from "@/lib/orders";
@@ -278,6 +278,43 @@ export async function saveReviewSettings(_prev: FormState, fd: FormData): Promis
     .upsert({ key: "reviews-auto-publish", value: flag(fd, "auto") ? "on" : "off", updated_at: new Date().toISOString() });
   if (error) return { error: dbError(error.message) };
   return { ok: "Saved." };
+}
+
+// ───────────── Facebook / Instagram buttons ─────────────
+
+/** Accepts a full page link (or a bare handle) and returns a clean https URL on the right site, or null if blank. */
+function socialUrl(raw: string, site: "facebook" | "instagram"): string | null | false {
+  let v = raw.trim();
+  if (!v) return null;
+  if (/^@?[A-Za-z0-9._-]{2,80}$/.test(v)) v = `https://www.${site}.com/${v.replace(/^@/, "")}`;
+  if (!/^https?:\/\//i.test(v)) v = `https://${v}`;
+  let u: URL;
+  try {
+    u = new URL(v);
+  } catch {
+    return false;
+  }
+  const hosts = site === "facebook" ? ["facebook.com", "fb.com", "fb.me"] : ["instagram.com", "instagr.am"];
+  const host = u.hostname.toLowerCase().replace(/^(www|m|web)\./, "");
+  if (!hosts.includes(host) || u.pathname.length < 2) return false;
+  u.protocol = "https:";
+  return u.toString().slice(0, 300);
+}
+
+export async function saveSocialLinks(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const fb = socialUrl(text(fd, "facebook"), "facebook");
+  const ig = socialUrl(text(fd, "instagram"), "instagram");
+  if (fb === false) return { error: "The Facebook link should look like https://www.facebook.com/yourpage" };
+  if (ig === false) return { error: "The Instagram link should look like https://www.instagram.com/yourpage" };
+  const db = adminDb().from("site_settings");
+  const now = new Date().toISOString();
+  for (const [key, value] of [[SOCIAL_KEYS.facebook, fb], [SOCIAL_KEYS.instagram, ig]] as const) {
+    const { error } = value ? await db.upsert({ key, value, updated_at: now }) : await db.delete().eq("key", key);
+    if (error) return { error: dbError(error.message) };
+  }
+  catalogChanged();
+  return { ok: "Saved. The buttons now show on the website (empty link = button hidden)." };
 }
 
 // ───────────── Google reviews ─────────────
