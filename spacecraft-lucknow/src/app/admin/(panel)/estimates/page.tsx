@@ -18,8 +18,8 @@ export default async function AdminEstimates() {
         <Link href="/admin/estimates/rates" className="inline-flex h-11 items-center border border-ink px-5 text-[12px] font-semibold uppercase tracking-[0.16em]">Rates & margin</Link>
       </AdminHeader>
       <p className="mb-6 max-w-2xl text-[14px] text-muted">
-        Estimates made by customers on the website calculator (plymall.in/estimate) and by you. Customers who filled in their details but did not finish show
-        as &ldquo;Details only&rdquo;: call them, they are warm leads.
+        Estimates made by customers on the website calculator (plymall.in/estimate) and by you. Customers give their name, mobile and address just before
+        they see the estimate, so every row here is a lead to call.
       </p>
       {list.length === 0 ? (
         <p className={`${card} text-[14px] text-muted`}>No estimates yet.</p>
@@ -49,7 +49,7 @@ export default async function AdminEstimates() {
                     <span className="block text-muted">{e.customer.locality}</span>
                   </td>
                   <td className="p-3">
-                    {e.lines.length ? e.lines.map((l) => l.itemName).join(", ") : <Pill tone="warn">Details only</Pill>}
+                    {e.lines.map((l) => l.itemName).join(", ")}
                     {e.layoutPath && <span className="block text-muted">Layout attached</span>}
                   </td>
                   <td className="p-3 text-right font-semibold">{e.lines.length ? inr(e.totals.price) : "—"}</td>

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/supabase";
 import { lookupPincode } from "@/lib/pincode";
-import { publicRates, type EstimateConfig, type ItemType, type LineInput, type Material, type PublicRates } from "@/lib/estimate";
+import type { EstimateConfig, ItemType, LineInput, Material } from "@/lib/estimate";
 import {
   BUCKET,
   CONFIG_KEY,
@@ -23,9 +23,10 @@ import type { FormState } from "@/actions/admin";
 
 /**
  * Interior cost calculator.
- * 1. startEstimate: the customer gives name, mobile and address; only then are the rates sent.
- * 2. uploadLayout / readUploadedLayout (optional): layout or floor plan, sizes read from it when possible.
- * 3. saveEstimate: the lines are priced on the server and saved; the customer gets a link to the estimate.
+ * 1. The customer adds items and sizes (no prices shown), optionally uploading a layout
+ *    (startDraft + uploadLayout + readUploadedLayout; sizes are read from it when possible).
+ * 2. submitEstimate: on "Get my detailed estimate" they give name, mobile and address; the lines are
+ *    priced on the server and saved, and only then do they see the estimate.
  */
 
 const PLAN_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" };
@@ -43,10 +44,35 @@ async function ownEstimate(ref: string, token: string) {
   return e && token && e.token === String(token) ? e : null;
 }
 
-export type StartInput = { name: string; phone: string; address: string; locality: string; pincode: string };
-export type StartResult = { ref: string; token: string; rates: PublicRates; layoutReader: boolean } | { error: string };
+export type DetailsInput = { name: string; phone: string; address: string; locality: string; pincode: string };
+export type SubmitInput = DetailsInput & { lines: LineInput[]; ref?: string; token?: string };
 
-async function start(input: StartInput, source: SavedEstimate["source"]): Promise<StartResult> {
+const emptyTotals = () => ({ material: 0, hardware: 0, carpenter: 0, cost: 0, margin: 0, price: 0 });
+
+/** A draft estimate (no customer details yet), made only when a layout is uploaded before the details. */
+export async function startDraft(): Promise<{ ref: string; token: string } | { error: string }> {
+  const now = new Date().toISOString();
+  const est: SavedEstimate = {
+    ref: newRef(),
+    token: newToken(),
+    createdAt: now,
+    updatedAt: now,
+    source: "website",
+    draft: true,
+    customer: { name: "", phone: "", address: "", locality: "", pincode: "" },
+    lines: [],
+    totals: emptyTotals(),
+    marginPct: 0,
+  };
+  try {
+    await writeEstimate(est);
+  } catch {
+    return { error: "The upload could not start. Please try again." };
+  }
+  return { ref: est.ref, token: est.token };
+}
+
+async function submit(input: SubmitInput, source: SavedEstimate["source"]): Promise<{ ref: string; token: string } | { error: string }> {
   const name = String(input.name ?? "").trim().replace(/\s+/g, " ");
   const phone = String(input.phone ?? "").replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
   const address = String(input.address ?? "").trim().replace(/\s+/g, " ").slice(0, 160);
@@ -58,34 +84,36 @@ async function start(input: StartInput, source: SavedEstimate["source"]): Promis
   const pin = await lookupPincode(String(input.pincode ?? ""));
   if (pin.status === "missing") return { error: "Please check the 6-digit PIN code: this one does not exist." };
 
-  const { cfg, mats } = await loadPricing();
+  const priced = await priceLines(Array.isArray(input.lines) ? input.lines : []);
+  if (!priced.lines.length) return { error: "Please add at least one item with its size." };
+
+  // Continue the draft made for a layout upload, if there is one.
+  const draft = input.ref && input.token ? await ownEstimate(input.ref, input.token) : null;
   const now = new Date().toISOString();
   const est: SavedEstimate = {
-    ref: newRef(),
-    token: newToken(),
-    createdAt: now,
+    ...(draft ?? { ref: newRef(), token: newToken(), createdAt: now }),
     updatedAt: now,
     source,
+    draft: false,
     customer: { name, phone, address, locality, pincode: pin.pin, city: pin.status === "found" ? `${pin.district}, ${pin.state}` : null },
-    lines: [],
-    totals: { material: 0, hardware: 0, carpenter: 0, cost: 0, margin: 0, price: 0 },
-    marginPct: cfg.marginPct,
+    ...priced,
   };
   try {
     await writeEstimate(est);
   } catch {
-    return { error: "Sorry, something went wrong. Please call or WhatsApp us." };
+    return { error: "Sorry, the estimate could not be saved. Please call or WhatsApp us." };
   }
-  return { ref: est.ref, token: est.token, rates: publicRates(cfg, mats), layoutReader: layoutReaderOn() };
+  revalidatePath("/admin/estimates");
+  return { ref: est.ref, token: est.token };
 }
 
-export async function startEstimate(input: StartInput) {
-  return start(input, "website");
+export async function submitEstimate(input: SubmitInput) {
+  return submit(input, "website");
 }
 
-export async function adminStartEstimate(input: StartInput) {
+export async function adminSubmitEstimate(input: SubmitInput) {
   await requireAdmin();
-  return start(input, "admin");
+  return submit(input, "admin");
 }
 
 /** One-time link to upload the layout straight to private storage. */
@@ -117,21 +145,6 @@ export async function readUploadedLayout(ref: string, token: string, path: strin
   e.layoutNote = res.note || null;
   await writeEstimate(e);
   return res;
-}
-
-export async function saveEstimate(ref: string, token: string, lines: LineInput[]): Promise<{ ok: true } | { error: string }> {
-  const e = await ownEstimate(ref, token);
-  if (!e) return { error: "Please fill in your details again." };
-  const priced = await priceLines(Array.isArray(lines) ? lines : []);
-  if (!priced.lines.length) return { error: "Please add at least one item with its size." };
-  Object.assign(e, priced, { updatedAt: new Date().toISOString() });
-  try {
-    await writeEstimate(e);
-  } catch {
-    return { error: "Sorry, the estimate could not be saved. Please try again." };
-  }
-  revalidatePath("/admin/estimates");
-  return { ok: true };
 }
 
 // ───────────── admin ─────────────

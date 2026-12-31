@@ -69,6 +69,8 @@ export type SavedEstimate = {
   createdAt: string;
   updatedAt: string;
   source: "website" | "admin";
+  /** Layout uploaded but customer details not given yet. */
+  draft?: boolean;
   customer: Customer;
   lines: PricedLine[];
   totals: EstimateTotals;
@@ -119,7 +121,7 @@ export async function listEstimates(limit = 60): Promise<SavedEstimate[]> {
   const { data } = await adminDb().storage.from(EST_BUCKET).list("", { limit, sortBy: { column: "created_at", order: "desc" } });
   const refs = (data ?? []).map((f) => f.name.replace(/\.json$/, "")).filter((r) => REF_RE.test(r));
   const all = await Promise.all(refs.map(readEstimate));
-  return all.filter((e): e is SavedEstimate => !!e).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return all.filter((e): e is SavedEstimate => !!e && !e.draft).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 /** Prices the lines with the current rates (never trusts prices from the browser). */

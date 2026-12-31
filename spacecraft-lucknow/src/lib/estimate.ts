@@ -166,73 +166,39 @@ export function priceMaterials(materials: Material[], sitePrices: Map<string, { 
 // ───────────── what the customer's browser gets ─────────────
 
 /**
- * Price-only rates for the customer calculator: for each item and board/finish choice,
- * one all-in rate per unit and one all-in amount per piece (margin included).
- * Material, hardware, carpenter and margin are never sent separately.
+ * The item list for the calculator form: names, how each is measured and the material choices.
+ * No rates: prices are worked out on the server and shown only after the customer gives their details.
  */
-export type PublicRates = {
-  items: { key: string; name: string; dims: ItemType["dims"]; hint: string; unit: string; boards: string[]; finishes: string[]; defaultBoard: string; defaultFinish: string }[];
+export type Catalog = {
+  items: { key: string; name: string; dims: ItemType["dims"]; hint: string; boards: string[]; finishes: string[]; defaultBoard: string; defaultFinish: string }[];
   boards: { key: string; name: string }[];
   finishes: { key: string; name: string }[];
-  /** rate[item|board|finish] = [₹ per unit, ₹ per piece] */
-  rate: Record<string, [number, number]>;
 };
 
-export function publicRates(cfg: EstimateConfig, mats: Map<string, PricedMaterial>): PublicRates {
+export function publicCatalog(cfg: EstimateConfig): Catalog {
   const boards = cfg.materials.filter((m) => m.group === "board");
   const finishes = cfg.materials.filter((m) => m.group === "finish");
-  const rate: PublicRates["rate"] = {};
-  const items: PublicRates["items"] = [];
-  for (const t of cfg.items.filter((i) => i.active)) {
-    const bs = t.boardFactor > 0 ? boards.map((b) => b.key) : [""];
-    const fs = t.finishFactor > 0 ? finishes.map((f) => f.key) : [""];
-    for (const b of bs)
-      for (const f of fs) {
-        // Price of 1 unit with 1 piece, and of 2 units with 1 piece: the difference is the per-unit rate.
-        const one = priceExact(cfg, mats, t, 1, b, f);
-        const two = priceExact(cfg, mats, t, 2, b, f);
-        rate[`${t.key}|${b}|${f}`] = [two - one, 2 * one - two];
-      }
-    items.push({
-      key: t.key,
-      name: t.name,
-      dims: t.dims,
-      hint: t.hint,
-      unit: unitOf(t),
-      boards: bs.filter(Boolean),
-      finishes: fs.filter(Boolean),
-      defaultBoard: t.boardFactor > 0 ? t.defaultBoard : "",
-      defaultFinish: t.finishFactor > 0 ? t.defaultFinish : "",
-    });
-  }
-  return { items, boards: boards.map(({ key, name }) => ({ key, name })), finishes: finishes.map(({ key, name }) => ({ key, name })), rate };
+  return {
+    items: cfg.items
+      .filter((i) => i.active)
+      .map((t) => ({
+        key: t.key,
+        name: t.name,
+        dims: t.dims,
+        hint: t.hint,
+        boards: t.boardFactor > 0 ? boards.map((b) => b.key) : [],
+        finishes: t.finishFactor > 0 ? finishes.map((f) => f.key) : [],
+        defaultBoard: t.boardFactor > 0 ? t.defaultBoard : "",
+        defaultFinish: t.finishFactor > 0 ? t.defaultFinish : "",
+      })),
+    boards: boards.map(({ key, name }) => ({ key, name })),
+    finishes: finishes.map(({ key, name }) => ({ key, name })),
+  };
 }
 
-/** Unrounded price of one piece of `quantity` units (used to derive the public rates). */
-function priceExact(cfg: EstimateConfig, mats: Map<string, PricedMaterial>, t: ItemType, quantity: number, b: string, f: string) {
-  const ps = (k: string | undefined) => (k ? mats.get(k)?.perSqft ?? 0 : 0);
-  const perUnit =
-    t.boardFactor * ps(b || t.defaultBoard) +
-    t.finishFactor * ps(f || t.defaultFinish) +
-    t.linerFactor * ps(cfg.linerKey) +
-    t.doorFactor * ps(t.doorKey) +
-    t.consumables +
-    t.hardware +
-    t.carpenter;
-  const cost = quantity * perUnit + t.hardwareFixed + t.carpenterFixed;
-  return cost * (1 + cfg.marginPct / 100);
-}
-
-/** The customer's live estimate in the browser (the saved estimate is re-priced on the server). */
-export function quickPrice(rates: PublicRates, line: LineInput) {
-  const t = rates.items.find((i) => i.key === line.item);
-  if (!t) return 0;
-  const per = t.dims === "len" ? line.w : line.w * line.h;
-  if (!(per > 0)) return 0;
-  const key = `${t.key}|${t.boards.length ? line.board || t.defaultBoard : ""}|${t.finishes.length ? line.finish || t.defaultFinish : ""}`;
-  const [u, p] = rates.rate[key] ?? [0, 0];
-  const qty = Math.max(1, Math.round(line.qty || 1));
-  return Math.round(qty * (per * u + p));
+/** True when a line has the sizes its item needs. */
+export function lineComplete(dims: ItemType["dims"] | undefined, l: Pick<LineInput, "w" | "h">) {
+  return !!dims && l.w > 0 && (dims === "len" || l.h > 0);
 }
 
 // ───────────── defaults ─────────────
