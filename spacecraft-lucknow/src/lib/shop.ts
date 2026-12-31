@@ -347,7 +347,8 @@ export async function getSiteImages(): Promise<Record<string, string>> {
 
 export type SiteReview = { id: string; name: string; place: string; rating: number; body: string; source: string; date: string | null };
 /** Every review shown on the site (not just the ones loaded as cards). */
-export type ReviewStats = { count: number; average: number };
+/** `breakdown[0]` = number of 5-star reviews … `breakdown[4]` = 1-star. */
+export type ReviewStats = { count: number; average: number; breakdown: number[] };
 
 /** Homepage reviews (entered in admin or written by customers). Hidden ones are left out. */
 export async function getReviews(): Promise<{ reviews: SiteReview[]; stats: ReviewStats }> {
@@ -355,7 +356,7 @@ export async function getReviews(): Promise<{ reviews: SiteReview[]; stats: Revi
   cacheLife("hours");
   cacheTag(CATALOG_TAG);
 
-  if (!isDbConfigured()) return { reviews: [], stats: { count: 0, average: 0 } };
+  if (!isDbConfigured()) return { reviews: [], stats: { count: 0, average: 0, breakdown: [0, 0, 0, 0, 0] } };
   const db = publicDb();
   const [{ data: reviews, error }, { data: ratings }] = await Promise.all([
     db.from("site_reviews").select("id, name, place, rating, body, source, review_date").eq("is_active", true).order("sort_order").order("created_at", { ascending: false }).limit(30),
@@ -364,7 +365,11 @@ export async function getReviews(): Promise<{ reviews: SiteReview[]; stats: Revi
   if (error) console.error(`Could not load reviews: ${error.message}`);
   const all = ratings ?? [];
   return {
-    stats: { count: all.length, average: all.length ? all.reduce((n, r) => n + Number(r.rating), 0) / all.length : 0 },
+    stats: {
+      count: all.length,
+      average: all.length ? all.reduce((n, r) => n + Number(r.rating), 0) / all.length : 0,
+      breakdown: [5, 4, 3, 2, 1].map((star) => all.filter((r) => Math.round(Number(r.rating)) === star).length),
+    },
     reviews: (reviews ?? []).map((r) => ({ id: r.id, name: r.name, place: r.place, rating: r.rating, body: r.body, source: r.source, date: r.review_date })),
   };
 }
