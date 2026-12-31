@@ -15,9 +15,7 @@ export function Logo({ onClick }: { onClick?: () => void }) {
       />
       <span className="leading-none">
         <span className="gold-text block text-[19px] font-bold tracking-[0.02em]">{site.storeName}</span>
-        <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.42em] text-muted">
-          {site.city} · Interiors
-        </span>
+        <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.28em] text-muted">by Purvanchal Panels</span>
       </span>
     </Link>
   );

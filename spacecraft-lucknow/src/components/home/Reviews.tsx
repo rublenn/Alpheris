@@ -1,7 +1,7 @@
 import type { ReviewStats, SiteReview } from "@/lib/shop";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Reveal } from "@/components/ui/Reveal";
-import { PlyCounters } from "./PlyCounters";
+import { ReviewBars } from "./ReviewBars";
 import { GoogleReviews } from "./GoogleReviews";
 import type { GoogleListing } from "@/lib/google-reviews";
 import { WriteReview } from "./WriteReview";
@@ -20,17 +20,17 @@ function Stars({ rating, size = 15 }: { rating: number; size?: number }) {
 
 const when = (d: string | null) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" }) : "");
 
-/** "Building trust, layer by layer": the reviews plywood stack, Google reviews, review cards, and a form for customers to add their own review. */
+/** Customer reviews: a rating bar summary, Google reviews, review cards, and a form for customers to add their own review. */
 export function Reviews({ reviews, stats, google = null }: { reviews: SiteReview[]; stats: ReviewStats; google?: GoogleListing | null }) {
   return (
     <section id="reviews" className="relative py-24 lg:py-32">
       <div className="shell">
-        <SectionHeader eyebrow="Building trust, layer by layer" title="What our *customers* say.">
-          {stats.count > 0 ? "Every sheet in the stack stands for real customer reviews — the brass plate says how many." : "Bought from us? Tell others how it went."}
+        <SectionHeader eyebrow="Customer reviews" title="What our *customers* say.">
+          {stats.count > 0 || google?.count ? "Real ratings from our customers, on this website and on Google." : "Bought from us? Tell others how it went."}
         </SectionHeader>
 
         <Reveal className="mt-12">
-          <PlyCounters reviews={stats.count} average={stats.average} />
+          <ReviewBars stats={stats} google={google} />
         </Reveal>
 
         {google && <GoogleReviews listing={google} />}
