@@ -8,6 +8,7 @@ const links = [
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/reports", label: "Sales reports" },
   { href: "/admin/design-requests", label: "3D design requests" },
+  { href: "/admin/estimates", label: "Estimates" },
   { href: "/admin/products", label: "Products" },
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/brands", label: "Brands" },

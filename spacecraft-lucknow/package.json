@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@supabase/supabase-js": "^2.119.2",
     "framer-motion": "^14.13.0",
     "maplibre-gl": "^4.7.1",

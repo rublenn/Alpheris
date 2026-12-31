@@ -214,3 +214,26 @@ body {
     @apply text-[12px] font-semibold uppercase tracking-[0.16em] text-muted;
   }
 }
+
+/* Estimate pages: print / "save as PDF" shows only the estimate, not the site header, footer or floating buttons. */
+@media print {
+  body:has(.estimate-sheet) * {
+    visibility: hidden;
+  }
+  body:has(.estimate-sheet) .estimate-sheet,
+  body:has(.estimate-sheet) .estimate-sheet * {
+    visibility: visible;
+  }
+  body:has(.estimate-sheet) header,
+  body:has(.estimate-sheet) footer {
+    display: none;
+  }
+  body:has(.estimate-sheet) .estimate-sheet {
+    position: absolute;
+    inset: 0 0 auto 0;
+    width: 100%;
+  }
+  @page {
+    margin: 12mm;
+  }
+}

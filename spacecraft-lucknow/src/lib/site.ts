@@ -62,7 +62,7 @@ export const navLinks = [
   { label: "Brands", href: "/brands", menu: "brands" },
   { label: "Catalogue", href: "/catalogue", menu: "catalogues" },
   { label: "Track order", href: "/track" },
-  { label: "Get estimate", href: "/#estimate", action: "estimate" },
+  { label: "Get estimate", href: "/estimate" },
 ] as const;
 
 /** Link that makes Supabase Storage send a catalogue PDF as a download with a readable file name. */
