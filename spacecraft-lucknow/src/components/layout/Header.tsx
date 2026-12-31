@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { catalogueDownloadHref, navLinks, site } from "@/lib/site";
+import { navLinks, site } from "@/lib/site";
 import type { NavMenu } from "@/lib/shop";
 import { Logo } from "./Logo";
 import { useCart } from "@/components/shop/CartProvider";
@@ -11,7 +11,7 @@ import { useCart } from "@/components/shop/CartProvider";
 const ease = [0.22, 1, 0.36, 1] as const;
 
 type NavItem = (typeof navLinks)[number];
-type MenuEntry = { href: string; label: string; download?: boolean };
+type MenuEntry = { href: string; label: string; pdf?: boolean };
 
 /** The dropdown entries for a header item, built from the database (categories, services…). */
 function menuEntries(link: NavItem, menu: NavMenu): { entries: MenuEntry[]; all: string } | null {
@@ -25,16 +25,17 @@ function menuEntries(link: NavItem, menu: NavMenu): { entries: MenuEntry[]; all:
       return { entries: menu.brands.map((b) => ({ href: `/brands/${b.slug}`, label: b.name })), all: "All brands" };
     case "catalogues":
       return {
-        entries: menu.catalogues.map((c) => ({ href: catalogueDownloadHref(c.fileUrl, c.title), label: c.title, download: true })),
+        entries: menu.catalogues.map((c) => ({ href: c.fileUrl, label: c.title, pdf: true })),
         all: "All catalogues",
       };
   }
 }
 
-function DownloadIcon() {
+/** "Opens in a new tab" mark for catalogue PDFs, which open in the browser's PDF viewer. */
+function ViewIcon() {
   return (
     <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true" className="shrink-0">
-      <path d="M7 1v8M3.5 5.5 7 9l3.5-3.5M1.5 12.5h11" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M8 1.5h4.5V6M12.5 1.5 6 8M10.5 8.5v4h-9v-9h4" stroke="currentColor" strokeWidth="1.4" />
     </svg>
   );
 }
@@ -115,10 +116,10 @@ export function Header({ menu }: { menu: NavMenu }) {
                           <ul className="max-h-[60vh] overflow-y-auto">
                             {dd.entries.map((e) => (
                               <li key={e.href}>
-                                {e.download ? (
-                                  <a href={e.href} className="flex items-center justify-between gap-4 px-5 py-2.5 text-[14px] text-ink/80 hover:bg-beige hover:text-ink">
+                                {e.pdf ? (
+                                  <a href={e.href} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-4 px-5 py-2.5 text-[14px] text-ink/80 hover:bg-beige hover:text-ink">
                                     {e.label}
-                                    <DownloadIcon />
+                                    <ViewIcon />
                                   </a>
                                 ) : (
                                   <Link href={e.href} className="block px-5 py-2.5 text-[14px] text-ink/80 hover:bg-beige hover:text-ink">
@@ -249,9 +250,9 @@ export function Header({ menu }: { menu: NavMenu }) {
                       <ul className="pb-4 pl-9">
                         {dd.entries.map((e) => (
                           <li key={e.href}>
-                            {e.download ? (
-                              <a href={e.href} className="flex items-center gap-3 py-2 text-[16px] text-ink/80">
-                                <DownloadIcon />
+                            {e.pdf ? (
+                              <a href={e.href} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className="flex items-center gap-3 py-2 text-[16px] text-ink/80">
+                                <ViewIcon />
                                 {e.label}
                               </a>
                             ) : (
