@@ -282,6 +282,12 @@ export function withHardwareLists(cfg: EstimateConfig): EstimateConfig {
     ...cfg,
     items: cfg.items.map((t) => {
       if (Array.isArray(t.hardwareList)) return t;
+      // Set while the live site still ran the old code: the total sat in hardwareFixed, the list waited here.
+      const next = t as ItemType & { hardwareListNext?: HardwareRule[]; hardwareFixedNext?: number };
+      if (Array.isArray(next.hardwareListNext)) {
+        const { hardwareListNext, hardwareFixedNext, ...rest } = next;
+        return { ...rest, hardwareList: hardwareListNext, hardwareFixed: hardwareFixedNext ?? 0 };
+      }
       const d = DEFAULT_CONFIG.items.find((x) => x.key === t.key);
       const was = OLD_HARDWARE[t.key];
       if (d && was && t.hardware === was[0] && t.hardwareFixed === was[1])
