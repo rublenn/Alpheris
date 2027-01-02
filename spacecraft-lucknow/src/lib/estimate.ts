@@ -269,7 +269,7 @@ export const DEFAULT_CONFIG: EstimateConfig = {
 
 export const ESTIMATE_NOTES = [
   "This is an approximate estimate based on the sizes and materials you chose and current material prices.",
-  "The actual estimate is made after a site visit and exact measurement. Design changes, glass, lights, appliances, kitchen baskets and civil work are not included unless listed.",
+  "The actual estimate is made after a site visit and exact measurement. Modular kitchens include standard baskets, a bottle pull-out and a cutlery basket as suited to the size. Design changes, glass, lights, appliances and civil work are not included unless listed.",
 ];
 
 /** Hardware rates before the itemised list existed, per default item: [₹/unit, ₹/piece]. */
