@@ -20,6 +20,13 @@ export type Material = {
   variantId?: string | null;
 };
 
+/**
+ * One hardware / accessory in an item, counted from its size:
+ * count = round up (units × perUnit + pieces × perPiece). Price is the live PlyMall price
+ * when a product size is linked and priced, otherwise the market price typed in admin.
+ */
+export type HardwareRule = { name: string; perUnit: number; perPiece: number; price: number; variantId?: string | null };
+
 export type ItemType = {
   key: string;
   name: string;
@@ -37,7 +44,9 @@ export type ItemType = {
   doorKey?: string;
   /** ₹ per unit: glue, edge band, screws, nails. */
   consumables: number;
-  /** ₹ per unit and ₹ per piece for hinges, channels, handles, locks. */
+  /** Listed hardware and accessories (admin only; customers see only the total). */
+  hardwareList?: HardwareRule[];
+  /** ₹ per unit and ₹ per piece for any other hardware and fittings not in the list. */
   hardware: number;
   hardwareFixed: number;
   /** Carpenter labour: ₹ per unit and ₹ per piece. */
@@ -53,6 +62,8 @@ export type PricedMaterial = Material & { sheetPrice: number; perSqft: number; s
 
 export type LineInput = { item: string; w: number; h: number; qty: number; board?: string; finish?: string; label?: string };
 
+export type HardwareItem = { name: string; count: number; price: number; amount: number; source: "site" | "market" | "edited" };
+
 export type MaterialUse = { key: string; name: string; sqft: number; sheets: number; perSqft: number; amount: number; source: "site" | "market" };
 
 export type PricedLine = {
@@ -65,6 +76,7 @@ export type PricedLine = {
   boardName: string;
   finishName: string;
   materials: MaterialUse[];
+  hardwareItems: HardwareItem[];
   material: number;
   hardware: number;
   carpenter: number;
@@ -85,7 +97,14 @@ export function pieceQuantity(t: ItemType, w: number, h: number) {
   return t.dims === "len" ? w : w * h;
 }
 
-export function priceLine(cfg: { marginPct: number; linerKey: string; items: ItemType[] }, mats: Map<string, PricedMaterial>, input: LineInput): PricedLine | null {
+export const OTHER_HARDWARE = "Other hardware & fittings";
+
+export function priceLine(
+  cfg: { marginPct: number; linerKey: string; items: ItemType[] },
+  mats: Map<string, PricedMaterial>,
+  input: LineInput,
+  hwPrices: Map<string, { price: number; name: string }> = new Map(),
+): PricedLine | null {
   const t = cfg.items.find((i) => i.key === input.item && i.active);
   if (!t) return null;
   const qty = Math.max(1, Math.min(100, Math.round(input.qty || 1)));
@@ -115,7 +134,17 @@ export function priceLine(cfg: { marginPct: number; linerKey: string; items: Ite
     materials.push({ key: "consumables", name: "Glue, edge band, screws & nails", sqft: 0, sheets: 0, perSqft: t.consumables, amount: consumables, source: "market" });
 
   const material = materials.reduce((s, m) => s + m.amount, 0);
-  const hardware = r(quantity * t.hardware + qty * t.hardwareFixed);
+  const hardwareItems: HardwareItem[] = [];
+  for (const h of t.hardwareList ?? []) {
+    const count = Math.ceil(quantity * (h.perUnit || 0) + qty * (h.perPiece || 0) - 1e-9);
+    if (!(count > 0)) continue;
+    const site = h.variantId ? hwPrices.get(h.variantId) : undefined;
+    const price = site?.price ?? h.price;
+    hardwareItems.push({ name: h.name, count, price, amount: r(count * price), source: site ? "site" : "market" });
+  }
+  const other = r(quantity * t.hardware + qty * t.hardwareFixed);
+  if (other > 0) hardwareItems.push({ name: OTHER_HARDWARE, count: 1, price: other, amount: other, source: "market" });
+  const hardware = hardwareItems.reduce((sum, h) => sum + h.amount, 0);
   const carpenter = r(quantity * t.carpenter + qty * t.carpenterFixed);
   const cost = material + hardware + carpenter;
   const margin = r((cost * cfg.marginPct) / 100);
@@ -129,6 +158,7 @@ export function priceLine(cfg: { marginPct: number; linerKey: string; items: Ite
     boardName: board?.name ?? door?.name ?? "",
     finishName: finish?.name ?? "",
     materials,
+    hardwareItems,
     material,
     hardware,
     carpenter,
@@ -222,16 +252,16 @@ export const DEFAULT_CONFIG: EstimateConfig = {
     { key: "flush30", name: "Flush door 30 mm", group: "door", sheetSqft: 1, marketPrice: 120, variantId: null },
   ],
   items: [
-    { key: "wardrobe", name: "Wardrobe", dims: "wh", hint: "Width × height of the front, about 2 ft deep", defaultBoard: "mr18", defaultFinish: "lam", boardFactor: 2.6, finishFactor: 1.05, linerFactor: 2.4, doorFactor: 0, consumables: 20, hardware: 55, hardwareFixed: 0, carpenter: 180, carpenterFixed: 0, active: true },
-    { key: "kitchen", name: "Modular kitchen", dims: "len", hint: "Running feet of counter (base and wall cabinets)", defaultBoard: "bwp18", defaultFinish: "lam", boardFactor: 14, finishFactor: 5.5, linerFactor: 10, doorFactor: 0, consumables: 60, hardware: 900, hardwareFixed: 0, carpenter: 650, carpenterFixed: 0, active: true },
-    { key: "wall-panel", name: "Wall panelling", dims: "wh", hint: "Width × height of the wall area", defaultBoard: "bwp9", defaultFinish: "lam", boardFactor: 1.05, finishFactor: 1.1, linerFactor: 0, doorFactor: 0, consumables: 15, hardware: 0, hardwareFixed: 0, carpenter: 70, carpenterFixed: 0, active: true },
-    { key: "flush-door", name: "Flush door", dims: "wh", hint: "Width × height of one door, laminate both sides, with fitting and hardware", defaultBoard: "", defaultFinish: "lam", boardFactor: 0, finishFactor: 2.1, linerFactor: 0, doorFactor: 1, doorKey: "flush30", consumables: 10, hardware: 0, hardwareFixed: 1400, carpenter: 0, carpenterFixed: 700, active: true },
-    { key: "bed", name: "Bed with storage", dims: "wl", hint: "Width × length of the bed (king size is about 6.5 × 6.5 ft)", defaultBoard: "mr18", defaultFinish: "lam", boardFactor: 2.2, finishFactor: 0.9, linerFactor: 1.6, doorFactor: 0, consumables: 15, hardware: 0, hardwareFixed: 1800, carpenter: 120, carpenterFixed: 0, active: true },
-    { key: "study", name: "Study table / unit", dims: "wh", hint: "Width × height of the front", defaultBoard: "mr18", defaultFinish: "lam", boardFactor: 1.8, finishFactor: 1.1, linerFactor: 1.2, doorFactor: 0, consumables: 15, hardware: 45, hardwareFixed: 0, carpenter: 180, carpenterFixed: 0, active: true },
-    { key: "console", name: "Console / TV unit", dims: "wh", hint: "Width × height of the front", defaultBoard: "mr18", defaultFinish: "lam", boardFactor: 2, finishFactor: 1.2, linerFactor: 1.2, doorFactor: 0, consumables: 15, hardware: 50, hardwareFixed: 0, carpenter: 200, carpenterFixed: 0, active: true },
-    { key: "mandir", name: "Mandir", dims: "wh", hint: "Width × height of the front", defaultBoard: "mr18", defaultFinish: "lam", boardFactor: 2.4, finishFactor: 1.4, linerFactor: 1, doorFactor: 0, consumables: 20, hardware: 40, hardwareFixed: 0, carpenter: 250, carpenterFixed: 0, active: true },
-    { key: "crockery", name: "Crockery unit", dims: "wh", hint: "Width × height of the front (glass not included)", defaultBoard: "mr18", defaultFinish: "lam", boardFactor: 2.2, finishFactor: 1.1, linerFactor: 2, doorFactor: 0, consumables: 20, hardware: 55, hardwareFixed: 0, carpenter: 190, carpenterFixed: 0, active: true },
-    { key: "shoe-rack", name: "Shoe rack", dims: "wh", hint: "Width × height of the front", defaultBoard: "mr18", defaultFinish: "lam", boardFactor: 2.2, finishFactor: 1.05, linerFactor: 2, doorFactor: 0, consumables: 15, hardware: 45, hardwareFixed: 0, carpenter: 160, carpenterFixed: 0, active: true },
+    { key: "wardrobe", name: "Wardrobe", dims: "wh", hint: "Width × height of the front, about 2 ft deep", defaultBoard: "mr18", defaultFinish: "lam", boardFactor: 2.6, finishFactor: 1.05, linerFactor: 2.4, doorFactor: 0, consumables: 20, hardwareList: [{ name: "Concealed hinge (0°/8°/15°)", perUnit: 0.3, perPiece: 0, price: 48, variantId: "9c375a99-5ddc-4b31-ab7f-4689ae302a4f" }, { name: "Cabinet handle (V profile 4\")", perUnit: 0.07, perPiece: 0, price: 98, variantId: "8f7a1cf3-9964-4815-9f9c-f96210ad64e2" }, { name: "Drawer channel 18\" (pair)", perUnit: 0.04, perPiece: 0, price: 250 }, { name: "Wardrobe lock", perUnit: 0, perPiece: 1, price: 150 }], hardware: 23, hardwareFixed: 0, carpenter: 180, carpenterFixed: 0, active: true },
+    { key: "kitchen", name: "Modular kitchen", dims: "len", hint: "Running feet of counter (base and wall cabinets)", defaultBoard: "bwp18", defaultFinish: "lam", boardFactor: 14, finishFactor: 5.5, linerFactor: 10, doorFactor: 0, consumables: 60, hardwareList: [{ name: "Concealed hinge (0°/8°/15°)", perUnit: 2, perPiece: 0, price: 48, variantId: "9c375a99-5ddc-4b31-ab7f-4689ae302a4f" }, { name: "Cabinet handle (V profile 4\")", perUnit: 0.7, perPiece: 0, price: 98, variantId: "8f7a1cf3-9964-4815-9f9c-f96210ad64e2" }, { name: "Drawer channel 18\" (pair)", perUnit: 0.3, perPiece: 0, price: 250 }], hardware: 660, hardwareFixed: 0, carpenter: 650, carpenterFixed: 0, active: true },
+    { key: "wall-panel", name: "Wall panelling", dims: "wh", hint: "Width × height of the wall area", defaultBoard: "bwp9", defaultFinish: "lam", boardFactor: 1.05, finishFactor: 1.1, linerFactor: 0, doorFactor: 0, consumables: 15, hardwareList: [], hardware: 0, hardwareFixed: 0, carpenter: 70, carpenterFixed: 0, active: true },
+    { key: "flush-door", name: "Flush door", dims: "wh", hint: "Width × height of one door, laminate both sides, with fitting and hardware", defaultBoard: "", defaultFinish: "lam", boardFactor: 0, finishFactor: 2.1, linerFactor: 0, doorFactor: 1, doorKey: "flush30", consumables: 10, hardwareList: [{ name: "Mortise lock body (Ceat 70 mm)", perUnit: 0, perPiece: 1, price: 390, variantId: "5d3f2c18-f629-47e2-a32b-847594c5a634" }, { name: "Mortise handle set", perUnit: 0, perPiece: 1, price: 450 }, { name: "Butt hinge 4\"", perUnit: 0, perPiece: 3, price: 80 }, { name: "Tower bolt", perUnit: 0, perPiece: 1, price: 120 }, { name: "Door stopper (round SS)", perUnit: 0, perPiece: 1, price: 46, variantId: "2fc41db2-969d-4157-9c6b-426a66ce2b7c" }], hardware: 0, hardwareFixed: 150, carpenter: 0, carpenterFixed: 700, active: true },
+    { key: "bed", name: "Bed with storage", dims: "wl", hint: "Width × length of the bed (king size is about 6.5 × 6.5 ft)", defaultBoard: "mr18", defaultFinish: "lam", boardFactor: 2.2, finishFactor: 0.9, linerFactor: 1.6, doorFactor: 0, consumables: 15, hardwareList: [{ name: "Bed hydraulic lift (pair)", perUnit: 0, perPiece: 1, price: 1600 }], hardware: 0, hardwareFixed: 200, carpenter: 120, carpenterFixed: 0, active: true },
+    { key: "study", name: "Study table / unit", dims: "wh", hint: "Width × height of the front", defaultBoard: "mr18", defaultFinish: "lam", boardFactor: 1.8, finishFactor: 1.1, linerFactor: 1.2, doorFactor: 0, consumables: 15, hardwareList: [{ name: "Concealed hinge (0°/8°/15°)", perUnit: 0.15, perPiece: 0, price: 48, variantId: "9c375a99-5ddc-4b31-ab7f-4689ae302a4f" }, { name: "Cabinet handle (V profile 4\")", perUnit: 0.1, perPiece: 0, price: 98, variantId: "8f7a1cf3-9964-4815-9f9c-f96210ad64e2" }, { name: "Drawer channel 18\" (pair)", perUnit: 0.05, perPiece: 0, price: 250 }], hardware: 20, hardwareFixed: 0, carpenter: 180, carpenterFixed: 0, active: true },
+    { key: "console", name: "Console / TV unit", dims: "wh", hint: "Width × height of the front", defaultBoard: "mr18", defaultFinish: "lam", boardFactor: 2, finishFactor: 1.2, linerFactor: 1.2, doorFactor: 0, consumables: 15, hardwareList: [{ name: "Concealed hinge (0°/8°/15°)", perUnit: 0.2, perPiece: 0, price: 48, variantId: "9c375a99-5ddc-4b31-ab7f-4689ae302a4f" }, { name: "Cabinet handle (V profile 4\")", perUnit: 0.1, perPiece: 0, price: 98, variantId: "8f7a1cf3-9964-4815-9f9c-f96210ad64e2" }, { name: "Drawer channel 18\" (pair)", perUnit: 0.08, perPiece: 0, price: 250 }], hardware: 18, hardwareFixed: 0, carpenter: 200, carpenterFixed: 0, active: true },
+    { key: "mandir", name: "Mandir", dims: "wh", hint: "Width × height of the front", defaultBoard: "mr18", defaultFinish: "lam", boardFactor: 2.4, finishFactor: 1.4, linerFactor: 1, doorFactor: 0, consumables: 20, hardwareList: [{ name: "Concealed hinge (0°/8°/15°)", perUnit: 0.2, perPiece: 0, price: 48, variantId: "9c375a99-5ddc-4b31-ab7f-4689ae302a4f" }, { name: "Cabinet handle (V profile 4\")", perUnit: 0.1, perPiece: 0, price: 98, variantId: "8f7a1cf3-9964-4815-9f9c-f96210ad64e2" }], hardware: 20, hardwareFixed: 0, carpenter: 250, carpenterFixed: 0, active: true },
+    { key: "crockery", name: "Crockery unit", dims: "wh", hint: "Width × height of the front (glass not included)", defaultBoard: "mr18", defaultFinish: "lam", boardFactor: 2.2, finishFactor: 1.1, linerFactor: 2, doorFactor: 0, consumables: 20, hardwareList: [{ name: "Concealed hinge (0°/8°/15°)", perUnit: 0.3, perPiece: 0, price: 48, variantId: "9c375a99-5ddc-4b31-ab7f-4689ae302a4f" }, { name: "Cabinet handle (V profile 4\")", perUnit: 0.08, perPiece: 0, price: 98, variantId: "8f7a1cf3-9964-4815-9f9c-f96210ad64e2" }, { name: "Drawer channel 18\" (pair)", perUnit: 0.04, perPiece: 0, price: 250 }], hardware: 20, hardwareFixed: 0, carpenter: 190, carpenterFixed: 0, active: true },
+    { key: "shoe-rack", name: "Shoe rack", dims: "wh", hint: "Width × height of the front", defaultBoard: "mr18", defaultFinish: "lam", boardFactor: 2.2, finishFactor: 1.05, linerFactor: 2, doorFactor: 0, consumables: 15, hardwareList: [{ name: "Concealed hinge (0°/8°/15°)", perUnit: 0.3, perPiece: 0, price: 48, variantId: "9c375a99-5ddc-4b31-ab7f-4689ae302a4f" }, { name: "Cabinet handle (V profile 4\")", perUnit: 0.08, perPiece: 0, price: 98, variantId: "8f7a1cf3-9964-4815-9f9c-f96210ad64e2" }], hardware: 20, hardwareFixed: 0, carpenter: 160, carpenterFixed: 0, active: true },
   ],
 };
 
@@ -239,3 +269,41 @@ export const ESTIMATE_NOTES = [
   "This is an approximate estimate based on the sizes and materials you chose and current material prices.",
   "The actual estimate is made after a site visit and exact measurement. Design changes, glass, lights, appliances, kitchen baskets and civil work are not included unless listed.",
 ];
+
+/** Hardware rates before the itemised list existed, per default item: [₹/unit, ₹/piece]. */
+const OLD_HARDWARE: Record<string, [number, number]> = { "wardrobe": [55, 0], "kitchen": [900, 0], "study": [45, 0], "console": [50, 0], "mandir": [40, 0], "crockery": [55, 0], "shoe-rack": [45, 0], "bed": [0, 1800], "flush-door": [0, 1400], "wall-panel": [0, 0] };
+
+/**
+ * Rate lists saved before hardware was itemised: items still on the old default rate get the
+ * default list (and the smaller "other" rate that goes with it); items the owner changed keep their rate.
+ */
+export function withHardwareLists(cfg: EstimateConfig): EstimateConfig {
+  return {
+    ...cfg,
+    items: cfg.items.map((t) => {
+      if (Array.isArray(t.hardwareList)) return t;
+      const d = DEFAULT_CONFIG.items.find((x) => x.key === t.key);
+      const was = OLD_HARDWARE[t.key];
+      if (d && was && t.hardware === was[0] && t.hardwareFixed === was[1])
+        return { ...t, hardwareList: d.hardwareList, hardware: d.hardware, hardwareFixed: d.hardwareFixed };
+      return { ...t, hardwareList: [] };
+    }),
+  };
+}
+
+/** Hardware rows of a saved line (lines saved before the itemised list have one total row). */
+export function hardwareRows(l: PricedLine): HardwareItem[] {
+  if (Array.isArray(l.hardwareItems)) return l.hardwareItems;
+  return l.hardware > 0 ? [{ name: "Hardware & accessories", count: 1, price: l.hardware, amount: l.hardware, source: "market" }] : [];
+}
+
+/** A saved line with its hardware replaced by admin-edited rows; material and carpenter stay as they were. */
+export function reviseHardware(l: PricedLine, rows: { name: string; count: number; price: number }[], marginPct: number): PricedLine {
+  const hardwareItems: HardwareItem[] = rows
+    .filter((h) => h.name && h.count > 0)
+    .map((h) => ({ name: h.name, count: h.count, price: h.price, amount: r(h.count * h.price), source: "edited" }));
+  const hardware = hardwareItems.reduce((sum, h) => sum + h.amount, 0);
+  const cost = l.material + hardware + l.carpenter;
+  const margin = r((cost * marginPct) / 100);
+  return { ...l, hardwareItems, hardware, cost, margin, price: cost + margin };
+}

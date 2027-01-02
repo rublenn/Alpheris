@@ -1,4 +1,4 @@
-import { ESTIMATE_NOTES } from "@/lib/estimate";
+import { ESTIMATE_NOTES, hardwareRows } from "@/lib/estimate";
 import type { SavedEstimate } from "@/lib/estimate-server";
 import { site, whatsappLink } from "@/lib/site";
 
@@ -86,7 +86,17 @@ export function EstimateSheet({ e, view, layoutHref }: { e: SavedEstimate; view:
                             {m.source === "site" ? " · site price" : m.key === "consumables" ? "" : " · market price"}
                           </li>
                         ))}
-                        <li>Hardware & accessories = <b className="text-ink">{inr(l.hardware)}</b></li>
+                        <li>
+                          Hardware & accessories = <b className="text-ink">{inr(l.hardware)}</b>
+                          <ul className="ml-3 list-disc pl-3">
+                            {hardwareRows(l).map((h, k) => (
+                              <li key={k}>
+                                {h.name}: {h.count} × {inr(h.price)} = {inr(h.amount)}
+                                {h.source === "site" ? " · site price" : h.source === "edited" ? " · edited" : ""}
+                              </li>
+                            ))}
+                          </ul>
+                        </li>
                         <li>Carpenter = <b className="text-ink">{inr(l.carpenter)}</b></li>
                       </ul>
                     )}

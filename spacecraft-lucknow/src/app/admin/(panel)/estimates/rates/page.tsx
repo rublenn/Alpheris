@@ -37,11 +37,28 @@ async function linkableSizes() {
   return out.sort((a, b) => a.label.localeCompare(b.label)).slice(0, 400);
 }
 
+/** Hardware sizes from the catalogue (hinges, channels, handles, locks…) that a hardware row can use the live price of. */
+async function hardwareSizes() {
+  const { data } = await adminDb()
+    .from("products")
+    .select("name, variants(id, label, price_paise, sale_price_paise, is_active)")
+    .eq("is_active", true)
+    .or("name.ilike.*hinge*,name.ilike.*channel*,name.ilike.*handle*,name.ilike.*lock*,name.ilike.*knob*,name.ilike.*stopper*,name.ilike.*bolt*,name.ilike.*basket*,name.ilike.*lift*,name.ilike.*slide*,name.ilike.*tandem*")
+    .limit(400);
+  const out: { id: string; label: string }[] = [];
+  for (const p of data ?? [])
+    for (const v of p.variants ?? []) {
+      const paise = v.sale_price_paise || v.price_paise;
+      if (v.is_active && paise) out.push({ id: v.id, label: `${p.name} · ${v.label} · ₹${paise / 100}` });
+    }
+  return out.sort((a, b) => a.label.localeCompare(b.label)).slice(0, 600);
+}
+
 export default async function EstimateRates() {
   await requireAdmin();
-  const [{ cfg, mats }, sizes] = await Promise.all([loadPricing(), linkableSizes()]);
+  const [{ cfg, mats, hw }, sizes, hwSizes] = await Promise.all([loadPricing(), linkableSizes(), hardwareSizes()]);
   const blankMaterial: Material = { key: "", name: "", group: "board", sheetSqft: 32, marketPrice: 0, variantId: null };
-  const blankItem: ItemType = { key: "", name: "", dims: "wh", hint: "", defaultBoard: "", defaultFinish: "", boardFactor: 0, finishFactor: 0, linerFactor: 0, doorFactor: 0, consumables: 0, hardware: 0, hardwareFixed: 0, carpenter: 0, carpenterFixed: 0, active: true };
+  const blankItem: ItemType = { key: "", name: "", dims: "wh", hint: "", defaultBoard: "", defaultFinish: "", boardFactor: 0, finishFactor: 0, linerFactor: 0, doorFactor: 0, consumables: 0, hardwareList: [], hardware: 0, hardwareFixed: 0, carpenter: 0, carpenterFixed: 0, active: true };
   const materials = [...cfg.materials, blankMaterial];
   const items = [...cfg.items, blankItem];
   const byGroup = (g: Material["group"]) => cfg.materials.filter((m) => m.group === g);
@@ -172,8 +189,8 @@ export default async function EstimateRates() {
                   <Num label="Liner / unit" name={`i${i}.linerFactor`} value={t.linerFactor} step="0.05" />
                   <Num label="Door / unit" name={`i${i}.doorFactor`} value={t.doorFactor} step="0.05" />
                   <Num label="Consumables ₹/unit" name={`i${i}.consumables`} value={t.consumables} />
-                  <Num label="Hardware ₹/unit" name={`i${i}.hardware`} value={t.hardware} />
-                  <Num label="Hardware ₹/piece" name={`i${i}.hardwareFixed`} value={t.hardwareFixed} />
+                  <Num label="Other hardware ₹/unit" name={`i${i}.hardware`} value={t.hardware} />
+                  <Num label="Other hardware ₹/piece" name={`i${i}.hardwareFixed`} value={t.hardwareFixed} />
                   <Num label="Carpenter ₹/unit" name={`i${i}.carpenter`} value={t.carpenter} />
                   <Num label="Carpenter ₹/piece" name={`i${i}.carpenterFixed`} value={t.carpenterFixed} />
                   {t.key ? (
@@ -184,6 +201,52 @@ export default async function EstimateRates() {
                     <span />
                   )}
                 </div>
+                <details className="mt-3" open={!!t.key && (t.hardwareList ?? []).length > 0}>
+                  <summary className="cursor-pointer text-[12px] font-semibold uppercase tracking-[0.16em]">
+                    Hardware & accessories ({(t.hardwareList ?? []).length})
+                  </summary>
+                  <p className="mt-2 text-[12px] text-muted">
+                    Count = size × per unit + pieces × per piece, rounded up. Link a PlyMall product to use its live price; otherwise the ₹ you type is used.
+                    Leave the name empty to remove a row. Only you see this list.
+                  </p>
+                  <div className="mt-2 overflow-x-auto">
+                    <table className="w-full min-w-[760px] text-[13px]">
+                      <thead>
+                        <tr className="text-left text-[11px] uppercase tracking-[0.14em] text-muted">
+                          <th className="pb-1 pr-2 font-semibold">Name</th>
+                          <th className="pb-1 pr-2 font-semibold">Per unit</th>
+                          <th className="pb-1 pr-2 font-semibold">Per piece</th>
+                          <th className="pb-1 pr-2 font-semibold">Market ₹ each</th>
+                          <th className="pb-1 font-semibold">PlyMall product (live price)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {[...(t.hardwareList ?? []), { name: "", perUnit: 0, perPiece: 0, price: 0, variantId: null }, { name: "", perUnit: 0, perPiece: 0, price: 0, variantId: null }].map((h, k) => {
+                          const live = h.variantId ? hw.get(h.variantId) : undefined;
+                          return (
+                            <tr key={k}>
+                              <td className="pb-1 pr-2"><input name={`i${i}.h${k}.name`} defaultValue={h.name} placeholder={h.name ? "" : "Add hardware…"} className={cell} /></td>
+                              <td className="w-24 pb-1 pr-2"><input name={`i${i}.h${k}.perUnit`} type="number" step="0.01" min="0" defaultValue={h.perUnit} className={cell} /></td>
+                              <td className="w-24 pb-1 pr-2"><input name={`i${i}.h${k}.perPiece`} type="number" step="1" min="0" defaultValue={h.perPiece} className={cell} /></td>
+                              <td className="w-28 pb-1 pr-2">
+                                <input name={`i${i}.h${k}.price`} type="number" step="1" min="0" defaultValue={h.price} className={cell} />
+                                {live && <span className="block text-[11px] text-muted">Using site {inr(live.price)}</span>}
+                              </td>
+                              <td className="pb-1">
+                                <select name={`i${i}.h${k}.variant`} defaultValue={h.variantId ?? ""} className={cell}>
+                                  <option value="">Not linked (use market ₹)</option>
+                                  {hwSizes.map((v) => (
+                                    <option key={v.id} value={v.id}>{v.label}</option>
+                                  ))}
+                                </select>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
               </fieldset>
             ))}
           </div>

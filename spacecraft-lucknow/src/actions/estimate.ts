@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
 import { adminDb } from "@/lib/supabase";
 import { lookupPincode } from "@/lib/pincode";
-import type { EstimateConfig, ItemType, LineInput, Material } from "@/lib/estimate";
+import { reviseHardware, totalsOf, type EstimateConfig, type HardwareRule, type ItemType, type LineInput, type Material } from "@/lib/estimate";
 import {
   BUCKET,
   CONFIG_KEY,
@@ -176,6 +176,42 @@ const str = (fd: FormData, k: string, max = 120) => String(fd.get(k) ?? "").trim
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30);
 const UUID = /^[0-9a-f-]{36}$/;
 
+function hardwareRules(fd: FormData, p: string): HardwareRule[] {
+  const out: HardwareRule[] = [];
+  for (let k = 0; k < 40 && fd.has(`${p}.h${k}.name`); k++) {
+    const name = str(fd, `${p}.h${k}.name`, 80);
+    if (!name) continue;
+    const variant = str(fd, `${p}.h${k}.variant`, 40);
+    out.push({
+      name,
+      perUnit: num(fd, `${p}.h${k}.perUnit`, 0, 100),
+      perPiece: num(fd, `${p}.h${k}.perPiece`, 0, 100),
+      price: num(fd, `${p}.h${k}.price`),
+      variantId: UUID.test(variant) ? variant : null,
+    });
+  }
+  return out;
+}
+
+/** Admin: replace the hardware rows of one saved estimate and work out its totals again. */
+export async function saveEstimateHardware(fd: FormData) {
+  await requireAdmin();
+  const e = await readEstimate(String(fd.get("ref") ?? ""));
+  if (!e) return;
+  e.lines = e.lines.map((l, j) => {
+    if (!fd.has(`l${j}.h0.name`)) return l;
+    const rows: { name: string; count: number; price: number }[] = [];
+    for (let k = 0; k < 40 && fd.has(`l${j}.h${k}.name`); k++)
+      rows.push({ name: str(fd, `l${j}.h${k}.name`, 80), count: Math.round(num(fd, `l${j}.h${k}.count`, 0, 1000)), price: num(fd, `l${j}.h${k}.price`) });
+    return reviseHardware(l, rows, e.marginPct);
+  });
+  e.totals = totalsOf(e.lines);
+  e.updatedAt = new Date().toISOString();
+  await writeEstimate(e);
+  revalidatePath(`/admin/estimates/${e.ref}`);
+  revalidatePath("/admin/estimates");
+}
+
 /** Saves the rate list (margin, materials, item types) from the admin Rates page. */
 export async function saveEstimateConfig(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireAdmin();
@@ -218,6 +254,7 @@ export async function saveEstimateConfig(_prev: FormState, fd: FormData): Promis
       linerFactor: num(fd, `i${i}.linerFactor`, 0, 100),
       doorFactor: num(fd, `i${i}.doorFactor`, 0, 100),
       consumables: num(fd, `i${i}.consumables`),
+      hardwareList: hardwareRules(fd, `i${i}`),
       hardware: num(fd, `i${i}.hardware`),
       hardwareFixed: num(fd, `i${i}.hardwareFixed`),
       carpenter: num(fd, `i${i}.carpenter`),

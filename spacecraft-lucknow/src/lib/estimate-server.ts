@@ -2,6 +2,7 @@ import "server-only";
 import { adminDb } from "@/lib/supabase";
 import {
   DEFAULT_CONFIG,
+  withHardwareLists,
   priceLine,
   priceMaterials,
   totalsOf,
@@ -30,7 +31,7 @@ export async function getEstimateConfig(): Promise<EstimateConfig> {
   if (!data?.value) return DEFAULT_CONFIG;
   try {
     const saved = JSON.parse(data.value) as EstimateConfig;
-    if (Array.isArray(saved.materials) && Array.isArray(saved.items) && Number.isFinite(saved.marginPct)) return saved;
+    if (Array.isArray(saved.materials) && Array.isArray(saved.items) && Number.isFinite(saved.marginPct)) return withHardwareLists(saved);
   } catch {}
   return DEFAULT_CONFIG;
 }
@@ -52,10 +53,11 @@ async function sitePrices(ids: string[]) {
   return map;
 }
 
-export async function loadPricing(): Promise<{ cfg: EstimateConfig; mats: Map<string, PricedMaterial> }> {
+export async function loadPricing(): Promise<{ cfg: EstimateConfig; mats: Map<string, PricedMaterial>; hw: Map<string, { price: number; name: string }> }> {
   const cfg = await getEstimateConfig();
-  const ids = cfg.materials.map((m) => m.variantId).filter((x): x is string => !!x);
-  return { cfg, mats: priceMaterials(cfg.materials, await sitePrices(ids)) };
+  const ids = [...cfg.materials.map((m) => m.variantId), ...cfg.items.flatMap((t) => (t.hardwareList ?? []).map((h) => h.variantId))].filter((x): x is string => !!x);
+  const prices = await sitePrices([...new Set(ids)]);
+  return { cfg, mats: priceMaterials(cfg.materials, prices), hw: prices };
 }
 
 // ───────────── saved estimates ─────────────
@@ -126,10 +128,10 @@ export async function listEstimates(limit = 60): Promise<SavedEstimate[]> {
 
 /** Prices the lines with the current rates (never trusts prices from the browser). */
 export async function priceLines(inputs: LineInput[]) {
-  const { cfg, mats } = await loadPricing();
+  const { cfg, mats, hw } = await loadPricing();
   const lines = inputs
     .slice(0, 40)
-    .map((l) => priceLine(cfg, mats, l))
+    .map((l) => priceLine(cfg, mats, l, hw))
     .filter((l): l is PricedLine => !!l);
   return { lines, totals: totalsOf(lines), marginPct: cfg.marginPct };
 }
