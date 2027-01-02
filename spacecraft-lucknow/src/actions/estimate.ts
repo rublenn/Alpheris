@@ -187,6 +187,7 @@ function hardwareRules(fd: FormData, p: string): HardwareRule[] {
       perUnit: num(fd, `${p}.h${k}.perUnit`, 0, 100),
       perPiece: num(fd, `${p}.h${k}.perPiece`, 0, 100),
       price: num(fd, `${p}.h${k}.price`),
+      fromUnits: num(fd, `${p}.h${k}.from`, 0, 200) || undefined,
       variantId: UUID.test(variant) ? variant : null,
     });
   }

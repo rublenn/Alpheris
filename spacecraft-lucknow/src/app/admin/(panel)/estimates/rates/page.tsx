@@ -206,28 +206,30 @@ export default async function EstimateRates() {
                     Hardware & accessories ({(t.hardwareList ?? []).length})
                   </summary>
                   <p className="mt-2 text-[12px] text-muted">
-                    Count = size × per unit + pieces × per piece, rounded up. Link a PlyMall product to use its live price; otherwise the ₹ you type is used.
+                    Count = size × per unit + pieces × per piece, rounded up. &ldquo;From size&rdquo; adds the row only when one piece is at least that many sq ft / running ft (0 = always). Link a PlyMall product to use its live price; otherwise the ₹ you type is used.
                     Leave the name empty to remove a row. Only you see this list.
                   </p>
                   <div className="mt-2 overflow-x-auto">
-                    <table className="w-full min-w-[760px] text-[13px]">
+                    <table className="w-full min-w-[860px] text-[13px]">
                       <thead>
                         <tr className="text-left text-[11px] uppercase tracking-[0.14em] text-muted">
                           <th className="pb-1 pr-2 font-semibold">Name</th>
                           <th className="pb-1 pr-2 font-semibold">Per unit</th>
                           <th className="pb-1 pr-2 font-semibold">Per piece</th>
+                          <th className="pb-1 pr-2 font-semibold">From size</th>
                           <th className="pb-1 pr-2 font-semibold">Market ₹ each</th>
                           <th className="pb-1 font-semibold">PlyMall product (live price)</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {[...(t.hardwareList ?? []), { name: "", perUnit: 0, perPiece: 0, price: 0, variantId: null }, { name: "", perUnit: 0, perPiece: 0, price: 0, variantId: null }].map((h, k) => {
+                        {[...(t.hardwareList ?? []), { name: "", perUnit: 0, perPiece: 0, price: 0, variantId: null, fromUnits: 0 }, { name: "", perUnit: 0, perPiece: 0, price: 0, variantId: null, fromUnits: 0 }].map((h, k) => {
                           const live = h.variantId ? hw.get(h.variantId) : undefined;
                           return (
                             <tr key={k}>
                               <td className="pb-1 pr-2"><input name={`i${i}.h${k}.name`} defaultValue={h.name} placeholder={h.name ? "" : "Add hardware…"} className={cell} /></td>
                               <td className="w-24 pb-1 pr-2"><input name={`i${i}.h${k}.perUnit`} type="number" step="0.01" min="0" defaultValue={h.perUnit} className={cell} /></td>
                               <td className="w-24 pb-1 pr-2"><input name={`i${i}.h${k}.perPiece`} type="number" step="1" min="0" defaultValue={h.perPiece} className={cell} /></td>
+                              <td className="w-24 pb-1 pr-2"><input name={`i${i}.h${k}.from`} type="number" step="0.5" min="0" defaultValue={h.fromUnits ?? 0} className={cell} /></td>
                               <td className="w-28 pb-1 pr-2">
                                 <input name={`i${i}.h${k}.price`} type="number" step="1" min="0" defaultValue={h.price} className={cell} />
                                 {live && <span className="block text-[11px] text-muted">Using site {inr(live.price)}</span>}

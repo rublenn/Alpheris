@@ -24,8 +24,9 @@ export type Material = {
  * One hardware / accessory in an item, counted from its size:
  * count = round up (units × perUnit + pieces × perPiece). Price is the live PlyMall price
  * when a product size is linked and priced, otherwise the market price typed in admin.
+ * fromUnits: only added when one piece is at least this big (e.g. a bottle pull-out from 8 running ft).
  */
-export type HardwareRule = { name: string; perUnit: number; perPiece: number; price: number; variantId?: string | null };
+export type HardwareRule = { name: string; perUnit: number; perPiece: number; price: number; variantId?: string | null; fromUnits?: number };
 
 export type ItemType = {
   key: string;
@@ -136,6 +137,7 @@ export function priceLine(
   const material = materials.reduce((s, m) => s + m.amount, 0);
   const hardwareItems: HardwareItem[] = [];
   for (const h of t.hardwareList ?? []) {
+    if (h.fromUnits && per < h.fromUnits) continue;
     const count = Math.ceil(quantity * (h.perUnit || 0) + qty * (h.perPiece || 0) - 1e-9);
     if (!(count > 0)) continue;
     const site = h.variantId ? hwPrices.get(h.variantId) : undefined;
